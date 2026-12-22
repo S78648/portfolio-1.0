@@ -62,11 +62,11 @@ export function ContactSection() {
         setStatus("success");
         setConsoleOutput({
           ok: true,
-          statusLabel: "RPC Status: 200 OK",
+          statusLabel: "HTTP 200 OK",
           roundTripMs,
-          message: "// Packet dispatched to sirohisumit4@gmail.com via Formspree",
+          message: "// Message sent to sirohisumit4@gmail.com via Formspree",
         });
-        showToast("RPC Packet successfully dispatched!");
+        showToast("Message sent successfully!");
         form.reset();
 
         if (resetTimerRef.current !== null) {
@@ -78,7 +78,7 @@ export function ContactSection() {
         }, 4000);
       } else {
         let errorMessage =
-          "Transport failure. Please email sirohisumit4@gmail.com directly.";
+          "Could not send message. Please email sirohisumit4@gmail.com directly.";
         try {
           const data = (await response.json()) as {
             error?: string;
@@ -93,23 +93,23 @@ export function ContactSection() {
         setStatus("error");
         setConsoleOutput({
           ok: false,
-          statusLabel: `RPC Status: ${response.status || "ERR"}`,
+          statusLabel: `HTTP ${response.status || "ERR"}`,
           roundTripMs,
           message: `// ${errorMessage}`,
         });
-        showToast("RPC dispatch failed. Please try again.");
+        showToast("Message failed to send. Please try again.");
       }
     } catch {
       const roundTripMs = Date.now() - startedAt;
       setStatus("error");
       setConsoleOutput({
         ok: false,
-        statusLabel: "RPC Status: ERR",
+        statusLabel: "NETWORK ERR",
         roundTripMs,
         message:
-          "// Transport failure. Please email sirohisumit4@gmail.com directly.",
+          "// Could not send message. Please email sirohisumit4@gmail.com directly.",
       });
-      showToast("RPC dispatch failed. Please try again.");
+      showToast("Message failed to send. Please try again.");
     }
   }
 
@@ -126,87 +126,47 @@ export function ContactSection() {
           : "send";
   const buttonLabel =
     status === "submitting"
-      ? "TRANSMITTING PACKET..."
+      ? "SENDING MESSAGE..."
       : status === "success"
-        ? "HTTP 200 ACKNOWLEDGED"
+        ? "MESSAGE SENT"
         : status === "error"
-          ? "RETRY DISPATCH"
-          : "Dispatch RPC Packet";
+          ? "RETRY SEND"
+          : "Send Message";
 
   return (
     <section className="space-y-8" id="contact">
-      {/* Credentials Banner Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="p-4 rounded-lg bg-surface-container-low border border-outline-variant/30 flex items-center gap-3 interactive-card">
-          <span className="p-2.5 rounded bg-primary/10 border border-primary/20 text-primary material-symbols-outlined">
-            workspace_premium
-          </span>
-          <div>
-            <div className="text-headline-sm font-headline-sm text-on-surface">
-              GATE 2022 Qualified
-            </div>
-            <div className="text-label-sm font-label-sm text-on-surface-variant">
-              Computer Science &amp; IT National Examination
-            </div>
-          </div>
-        </div>
-        <div className="p-4 rounded-lg bg-surface-container-low border border-outline-variant/30 flex items-center gap-3 interactive-card">
-          <span className="p-2.5 rounded bg-tertiary/10 border border-tertiary/20 text-tertiary material-symbols-outlined">
-            military_tech
-          </span>
-          <div>
-            <div className="text-headline-sm font-headline-sm text-on-surface">
-              HackerRank Gold Badges
-            </div>
-            <div className="text-label-sm font-label-sm text-on-surface-variant">
-              Java • Problem Solving (Algorithms)
-            </div>
-          </div>
-        </div>
-        <div className="p-4 rounded-lg bg-surface-container-low border border-outline-variant/30 flex items-center gap-3 interactive-card">
-          <span className="p-2.5 rounded bg-secondary/10 border border-secondary/20 text-secondary material-symbols-outlined">
-            school
-          </span>
-          <div>
-            <div className="text-headline-sm font-headline-sm text-on-surface">
-              B.Tech Computer Science
-            </div>
-            <div className="text-label-sm font-label-sm text-on-surface-variant">
-              S.C.R.I.E.T • 7.2 CGPA • Class of 2023
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Desktop 2-Column Contact Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column: Coordinates & Channels */}
         <div className="lg:col-span-5 space-y-6">
           <div>
             <span className="font-label-sm text-label-sm text-primary uppercase tracking-wider">
-              {"// Connect With Engineer"}
+              {"// Get In Touch"}
             </span>
             <h2 className="text-headline-lg font-headline-lg text-on-surface mt-1">
-              Initiate RPC Handshake
+              Let&apos;s Connect
             </h2>
             <p className="text-body-md font-body-md text-on-surface-variant mt-2">
-              Available for full-time backend engineering roles, microservice
-              architecture consultations, and high-throughput systems scaling.
+              Open to Backend Engineer (Java &amp; Spring Boot) and Full-Stack
+              AI Engineer roles. Reach out directly via email, LinkedIn, or the
+              form.
             </p>
           </div>
           <div className="space-y-3 font-code-md text-code-md">
             {/* Email Copy Card */}
-            <div className="p-3.5 rounded bg-surface-container-low border border-outline-variant/30 hover:border-primary/50 text-on-surface flex items-center justify-between transition-all group">
-              <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-primary text-base">
+            <div className="p-3.5 rounded bg-surface-container-low border border-outline-variant/30 hover:border-primary/50 text-on-surface flex items-center justify-between gap-2 transition-all group">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="material-symbols-outlined text-primary text-base shrink-0">
                   alternate_email
                 </span>
-                <a className="hover:underline" href="mailto:sirohisumit4@gmail.com">
+                <a
+                  className="hover:underline truncate"
+                  href="mailto:sirohisumit4@gmail.com"
+                >
                   sirohisumit4@gmail.com
                 </a>
               </div>
               <button
-                className="text-label-sm font-label-sm text-primary hover:text-primary-fixed bg-primary/10 px-2 py-1 rounded transition-colors active:scale-95 cursor-pointer"
+                className="text-label-sm font-label-sm text-primary hover:text-primary-fixed bg-primary/10 px-2 py-1 rounded transition-colors active:scale-95 cursor-pointer shrink-0"
                 onClick={() =>
                   copyToClipboard("sirohisumit4@gmail.com", "Email copied!")
                 }
@@ -216,13 +176,13 @@ export function ContactSection() {
               </button>
             </div>
             {/* GitHub Copy Card */}
-            <div className="p-3.5 rounded bg-surface-container-low border border-outline-variant/30 hover:border-secondary/50 text-on-surface flex items-center justify-between transition-all group">
-              <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-secondary text-base">
+            <div className="p-3.5 rounded bg-surface-container-low border border-outline-variant/30 hover:border-secondary/50 text-on-surface flex items-center justify-between gap-2 transition-all group">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="material-symbols-outlined text-secondary text-base shrink-0">
                   terminal
                 </span>
                 <a
-                  className="hover:underline"
+                  className="hover:underline truncate"
                   href="https://github.com/S78648"
                   rel="noopener noreferrer"
                   target="_blank"
@@ -231,7 +191,7 @@ export function ContactSection() {
                 </a>
               </div>
               <button
-                className="text-label-sm font-label-sm text-secondary hover:text-secondary-fixed bg-secondary/10 px-2 py-1 rounded transition-colors active:scale-95 cursor-pointer"
+                className="text-label-sm font-label-sm text-secondary hover:text-secondary-fixed bg-secondary/10 px-2 py-1 rounded transition-colors active:scale-95 cursor-pointer shrink-0"
                 onClick={() =>
                   copyToClipboard(
                     "https://github.com/S78648",
@@ -245,29 +205,48 @@ export function ContactSection() {
             </div>
             {/* LinkedIn Card */}
             <a
-              className="p-3.5 rounded bg-surface-container-low border border-outline-variant/30 hover:border-primary/50 text-on-surface flex items-center justify-between transition-all"
+              className="p-3.5 rounded bg-surface-container-low border border-outline-variant/30 hover:border-primary/50 text-on-surface flex items-center justify-between gap-2 transition-all"
               href="https://www.linkedin.com/in/sumit-sirohi-49458b14b/"
               rel="noopener noreferrer"
               target="_blank"
             >
-              <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-primary text-base">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="material-symbols-outlined text-primary text-base shrink-0">
                   connect_without_contact
                 </span>
-                <span>linkedin.com/in/sumit-sirohi</span>
+                <span className="truncate">linkedin.com/in/sumit-sirohi</span>
               </div>
-              <span className="text-label-sm font-label-sm text-primary">
+              <span className="text-label-sm font-label-sm text-primary shrink-0">
                 NETWORK
               </span>
             </a>
-            <div className="p-3.5 rounded bg-surface-container-lowest border border-outline-variant/20 text-on-surface-variant flex items-center justify-between text-label-sm font-label-sm">
-              <span>Primary Node: Meerut / Delhi-NCR, India</span>
+            {/* HackerRank Card */}
+            <a
+              className="p-3.5 rounded bg-surface-container-low border border-outline-variant/30 hover:border-tertiary/50 text-on-surface flex items-center justify-between gap-2 transition-all"
+              href="https://www.hackerrank.com/profile/Sumit_Sirohi"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="material-symbols-outlined text-tertiary text-base shrink-0">
+                  military_tech
+                </span>
+                <span className="truncate">
+                  hackerrank.com/profile/Sumit_Sirohi
+                </span>
+              </div>
+              <span className="text-label-sm font-label-sm text-tertiary shrink-0">
+                GOLD
+              </span>
+            </a>
+            <div className="p-3.5 rounded bg-surface-container-lowest border border-outline-variant/20 text-on-surface-variant flex flex-wrap items-center justify-between gap-2 text-label-sm font-label-sm">
+              <span>Location: India</span>
               <span className="text-tertiary">Timezone: IST (UTC+05:30)</span>
             </div>
           </div>
         </div>
 
-        {/* Right Column: Interactive Terminal Dispatch Form */}
+        {/* Right Column: Contact Form */}
         <div className="lg:col-span-7">
           <div className="rounded-lg bg-surface-container-low border border-outline-variant/40 p-6 space-y-4 scanline-overlay relative">
             <div className="flex items-center justify-between border-b border-outline-variant/30 pb-3">
@@ -275,11 +254,11 @@ export function ContactSection() {
                 <span className="material-symbols-outlined text-sm">
                   terminal
                 </span>
-                <span>terminal.dispatch.rpc.v1</span>
+                <span>contact.dispatch</span>
                 <span className="w-1.5 h-3.5 bg-primary inline-block cursor-blink"></span>
               </div>
               <span className="text-label-sm font-label-sm text-on-surface-variant">
-                TLS_AES_256_GCM_SHA384
+                HTTPS / Formspree
               </span>
             </div>
             <form
@@ -292,7 +271,7 @@ export function ContactSection() {
               <input
                 name="_subject"
                 type="hidden"
-                value="New RPC Dispatch — Portfolio Contact"
+                value="New Portfolio Message — Sumit Sirohi"
               />
               <input
                 name="_gotcha"
@@ -307,13 +286,13 @@ export function ContactSection() {
                     className="font-code-md text-label-sm text-on-surface-variant flex items-center gap-1"
                     htmlFor="caller-identity"
                   >
-                    <span className="text-primary">&gt;</span> caller_identity
+                    <span className="text-primary">&gt;</span> name
                   </label>
                   <input
                     className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded px-3 py-2 text-on-surface font-code-md text-code-md focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-colors"
                     id="caller-identity"
                     name="caller_identity"
-                    placeholder="Engineering Lead / Recruiter Name"
+                    placeholder="Your Name / Company"
                     required
                     type="text"
                   />
@@ -323,14 +302,13 @@ export function ContactSection() {
                     className="font-code-md text-label-sm text-on-surface-variant flex items-center gap-1"
                     htmlFor="caller-email"
                   >
-                    <span className="text-primary">&gt;</span>{" "}
-                    return_socket_address
+                    <span className="text-primary">&gt;</span> email
                   </label>
                   <input
                     className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded px-3 py-2 text-on-surface font-code-md text-code-md focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-colors"
                     id="caller-email"
                     name="email"
-                    placeholder="contact@company.domain"
+                    placeholder="you@company.com"
                     required
                     type="email"
                   />
@@ -341,39 +319,26 @@ export function ContactSection() {
                   className="font-code-md text-label-sm text-on-surface-variant flex items-center gap-1"
                   htmlFor="payload-intent"
                 >
-                  <span className="text-primary">&gt;</span> payload_intent
+                  <span className="text-primary">&gt;</span> inquiry_type
                 </label>
                 <select
                   className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded px-3 py-2 text-on-surface font-code-md text-code-md focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-colors"
-                  defaultValue="hiring"
+                  defaultValue="backend_role"
                   id="payload-intent"
                   name="payload_intent"
                 >
-                  <option value="hiring">
-                    Full-Time Backend Engineering Opportunity
+                  <option value="backend_role">
+                    Backend Engineer Role (Java / Spring Boot)
+                  </option>
+                  <option value="fullstack_ai_role">
+                    Full-Stack AI Engineer Role
                   </option>
                   <option value="contract">
-                    Contract / Freelance Engagement
+                    Contract / Freelance Opportunity
                   </option>
-                  <option value="consulting">
-                    System Architecture Consulting
+                  <option value="collaboration">
+                    Project / Technical Collaboration
                   </option>
-                  <option value="code_review">
-                    Codebase Audit / Query Optimization
-                  </option>
-                  <option value="rfc_discussion">
-                    Technical RFC Technical Query
-                  </option>
-                  <option value="api_integration">
-                    API Design / Integration Partnership
-                  </option>
-                  <option value="mentorship">
-                    Mentorship / Technical Guidance
-                  </option>
-                  <option value="speaking">
-                    Speaking / Podcast / Webinar Invite
-                  </option>
-                  <option value="open_source">Open-Source Collaboration</option>
                   <option value="general">General Inquiry</option>
                 </select>
               </div>
@@ -382,18 +347,17 @@ export function ContactSection() {
                   className="font-code-md text-label-sm text-on-surface-variant flex items-center gap-1"
                   htmlFor="caller-message"
                 >
-                  <span className="text-primary">&gt;</span> request_body
+                  <span className="text-primary">&gt;</span> message
                 </label>
                 <textarea
                   className="w-full bg-surface-container-lowest border border-outline-variant/40 rounded px-3 py-2 text-on-surface font-code-md text-code-md focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-colors"
                   id="caller-message"
                   name="message"
-                  placeholder="Detail your system requirements, position parameters, or technical inquiry..."
+                  placeholder="Share role details, tech stack, or how we can work together..."
                   required
                   rows={4}
                 ></textarea>
               </div>
-              {/* Interactive Response Console Drawer */}
               {consoleOutput && (
                 <div
                   className="p-3 rounded bg-surface-container-lowest border border-primary/30 font-code-md text-label-sm space-y-1 transition-all"
@@ -405,16 +369,16 @@ export function ContactSection() {
                     }`}
                   >
                     <span>{consoleOutput.statusLabel}</span>
-                    <span>Round-trip: {consoleOutput.roundTripMs}ms</span>
+                    <span>{consoleOutput.roundTripMs}ms</span>
                   </div>
                   <div className="text-on-surface-variant">
                     {consoleOutput.message}
                   </div>
                 </div>
               )}
-              <div className="flex items-center justify-between pt-2">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                 <span className="font-code-md text-label-sm text-on-surface-variant">
-                  Response SLA: &lt; 12 Hours
+                  Direct replies via email
                 </span>
                 <button
                   className={`px-6 py-2.5 rounded ${buttonBgClass} text-on-primary font-label-md text-label-md font-semibold hover:bg-primary-fixed-dim transition-all flex items-center gap-2 shadow-[0_0_15px_rgba(78,222,163,0.2)] active:scale-95 cursor-pointer ${
@@ -422,6 +386,7 @@ export function ContactSection() {
                       ? "opacity-80"
                       : ""
                   }`}
+                  data-magnetic="true"
                   disabled={buttonDisabled}
                   id="rpc-submit-btn"
                   type="submit"

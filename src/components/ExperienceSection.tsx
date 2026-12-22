@@ -1,20 +1,20 @@
 export function ExperienceSection() {
   return (
-    <section className="space-y-8">
+    <section className="space-y-8" id="experience">
       <div className="border-b border-outline-variant/20 pb-4">
         <span className="font-label-sm text-label-sm text-primary uppercase tracking-wider">
-          {"// Industrial Deployments"}
+          {"// Professional Experience"}
         </span>
         <h2 className="text-headline-lg font-headline-lg text-on-surface">
-          Production Experience &amp; Engineering Roles
+          Work History &amp; Engineering Roles
         </h2>
       </div>
       <div className="space-y-6">
-        {/* Experience Card 1: Stratisca */}
+        {/* Experience 1: Stratisca */}
         <div className="p-6 md:p-8 rounded-lg bg-surface-container-low border border-outline-variant/30 space-y-6 interactive-card">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-outline-variant/20 pb-4">
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-headline-sm font-headline-sm text-on-surface">
                   Stratisca
                 </h3>
@@ -23,7 +23,7 @@ export function ExperienceSection() {
                 </span>
               </div>
               <div className="text-code-md font-code-md text-primary mt-1">
-                Founding Technical Lead — Engineering &amp; AI Integration
+                Founding Technical Lead — AI &amp; Full-Stack Engineering
               </div>
             </div>
             <div className="font-code-md text-code-md text-on-surface-variant flex items-center gap-1.5">
@@ -36,55 +36,45 @@ export function ExperienceSection() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-8 space-y-3">
               <p className="text-body-md font-body-md text-on-surface-variant">
-                Leading technical architecture and development of AI-powered
-                business automation solutions, including an autonomous product
-                catalogue for structured, intelligent product information
-                processing.
+                Leading technical architecture and end-to-end development of an
+                AI-powered Autonomous Catalogue platform for structured product
+                data management.
               </p>
               <ul className="space-y-2 text-body-md font-body-md text-on-surface-variant list-disc pl-5">
                 <li>
                   <strong className="text-on-surface">
-                    Autonomous Catalogue Platform:
+                    Full-Stack Platform:
                   </strong>{" "}
-                  Architecting and developing an autonomous catalogue platform
-                  using Next.js, Prisma ORM, and PostgreSQL for structured
-                  catalogue management.
-                </li>
-                <li>
-                  <strong className="text-on-surface">
-                    Data Architecture:
-                  </strong>{" "}
-                  Designing relational database schemas and data-access
-                  workflows with Prisma to support intelligent product
-                  information processing.
+                  Building the Autonomous Catalogue application using Next.js,
+                  Prisma ORM, and PostgreSQL.
                 </li>
                 <li>
                   <strong className="text-on-surface">
                     AI-Driven Workflows:
                   </strong>{" "}
-                  Building scalable application architecture that connects AI
-                  capabilities with structured business data to automate
-                  catalogue operations.
+                  Designing autonomous AI workflows for catalogue data
+                  processing, organization, enrichment, and orchestration to
+                  reduce manual operational effort.
                 </li>
                 <li>
                   <strong className="text-on-surface">
-                    Engineering Leadership:
+                    Data Modeling &amp; APIs:
                   </strong>{" "}
-                  Leading engineering decisions, application architecture,
-                  backend workflows, and API integration strategies for the
-                  automation platform.
+                  Developing backend data models, relational database schemas,
+                  and API integrations using Prisma and PostgreSQL.
                 </li>
                 <li>
-                  <strong className="text-on-surface">ERP Integration:</strong>{" "}
-                  Exploring enterprise integration solutions that bridge legacy
-                  ERP systems such as SAP and Tally with modern AI-driven
-                  workflows for manufacturing and logistics businesses.
+                  <strong className="text-on-surface">
+                    Technical Ownership:
+                  </strong>{" "}
+                  Contributing to product architecture, technical decisions, and
+                  end-to-end feature delivery.
                 </li>
               </ul>
             </div>
             <div className="lg:col-span-4 p-4 rounded bg-surface-container border border-outline-variant/20 space-y-3">
               <div className="text-label-sm font-label-sm text-on-surface-variant uppercase">
-                Runtime Stack
+                Stack
               </div>
               <div className="flex flex-wrap gap-1.5">
                 <span className="px-2 py-0.5 rounded bg-surface-container-high text-primary font-code-md text-label-sm">
@@ -97,26 +87,23 @@ export function ExperienceSection() {
                   PostgreSQL
                 </span>
                 <span className="px-2 py-0.5 rounded bg-surface-container-high text-tertiary font-code-md text-label-sm">
-                  AI Orchestration
+                  AI Workflows
                 </span>
                 <span className="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-code-md text-label-sm">
                   REST APIs
                 </span>
-                <span className="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-code-md text-label-sm">
-                  ERP Integration
-                </span>
               </div>
               <div className="pt-3 border-t border-outline-variant/20 space-y-1.5">
-                <div className="text-label-sm font-label-sm text-on-surface-variant flex justify-between">
-                  <span>Domain</span>
-                  <span className="text-primary font-semibold">
-                    Autonomous Catalogues
+                <div className="text-label-sm font-label-sm text-on-surface-variant flex justify-between gap-2">
+                  <span>Product</span>
+                  <span className="text-primary font-semibold text-right">
+                    Autonomous Catalogue
                   </span>
                 </div>
-                <div className="text-label-sm font-label-sm text-on-surface-variant flex justify-between">
+                <div className="text-label-sm font-label-sm text-on-surface-variant flex justify-between gap-2">
                   <span>Focus</span>
-                  <span className="text-secondary font-semibold">
-                    ERP Automation
+                  <span className="text-secondary font-semibold text-right">
+                    AI &amp; Full-Stack
                   </span>
                 </div>
               </div>
@@ -124,85 +111,80 @@ export function ExperienceSection() {
           </div>
         </div>
 
-        {/* Experience Card 2: Sarvakamin */}
+        {/* Experience 2: Sarvakamin Consultancy */}
         <div className="p-6 md:p-8 rounded-lg bg-surface-container-low border border-outline-variant/30 space-y-6 interactive-card">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-outline-variant/20 pb-4">
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-headline-sm font-headline-sm text-on-surface">
                   Sarvakamin Consultancy Pvt. Ltd.
                 </h3>
                 <span className="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant border border-outline-variant/30 text-label-sm font-label-sm">
-                  COMPLETED
+                  CONSULTANCY
                 </span>
               </div>
               <div className="text-code-md font-code-md text-primary mt-1">
-                Backend Engineer — Spring Boot, Database &amp; System
-                Architecture
+                Backend Engineer — Java, Spring Boot &amp; PostgreSQL
               </div>
             </div>
             <div className="font-code-md text-code-md text-on-surface-variant flex items-center gap-1.5">
               <span className="material-symbols-outlined text-sm">
                 calendar_month
               </span>
-              <span>Jan 2025 – Sept 2026 · On-Site/Hybrid</span>
+              <span>Jan 2025 – Sept 2026</span>
             </div>
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-8 space-y-3">
               <p className="text-body-md font-body-md text-on-surface-variant">
-                Architecting core enterprise REST APIs, database schemas, and
-                micro-integrations for CRM, referral automation, and
-                high-frequency business systems.
+                Built backend APIs, data pipelines, and real-time modules across
+                internal workflow systems and client engagements (including{" "}
+                <strong className="text-on-surface">Bling Inc.</strong>) on
+                behalf of the consultancy.
               </p>
               <ul className="space-y-2 text-body-md font-body-md text-on-surface-variant list-disc pl-5">
                 <li>
                   <strong className="text-on-surface">
-                    AWS S3 Infrastructure Migration:
+                    REST API Development:
                   </strong>{" "}
-                  Re-architected legacy local disk uploads to secure AWS S3
-                  pre-signed URLs with bucket lifecycle policies, decreasing
-                  origin storage overhead by 65%.
+                  Designed and developed REST APIs using Spring Boot and
+                  PostgreSQL for CRM and workflow systems.
                 </li>
                 <li>
                   <strong className="text-on-surface">
-                    Batch Processing Pipeline:
+                    AWS S3 Storage Migration:
                   </strong>{" "}
-                  Designed an Excel bulk record processor leveraging Apache POI
-                  and JDBC batch statements (
-                  <code className="text-primary font-code-md">
-                    rewriteBatchedStatements=true
-                  </code>
-                  ) executing 10,000+ validated rows in under 2.4s.
+                  Migrated file storage to AWS S3 to reduce application-server
+                  storage dependency and improve scalability.
                 </li>
                 <li>
                   <strong className="text-on-surface">
-                    JPA &amp; SQL Query Optimization:
+                    Excel Import Pipeline:
                   </strong>{" "}
-                  Identified and neutralized 14 critical N+1 query points using
-                  named EntityGraphs, custom DTO projections, and composite
-                  indexing, reducing average response latency by 80%.
+                  Developed an Excel import pipeline with data validation,
+                  transformation, and bulk database persistence.
                 </li>
                 <li>
                   <strong className="text-on-surface">
-                    RBAC &amp; JWT Security:
+                    Schema Design &amp; Query Tuning:
                   </strong>{" "}
-                  Deployed Spring Security 6 stateless authentication filters
-                  with claim validation and role-based endpoint access control.
+                  Designed relational schemas for job referral workflows,
+                  optimized data access with database indexing and JPA
+                  projections, and refactored inefficient Hibernate queries to
+                  resolve N+1 query issues.
                 </li>
               </ul>
             </div>
-            {/* Tech Pills & Telemetry */}
             <div className="lg:col-span-4 p-4 rounded bg-surface-container border border-outline-variant/20 space-y-3">
               <div className="text-label-sm font-label-sm text-on-surface-variant uppercase">
-                Runtime Stack
+                Stack
               </div>
               <div className="flex flex-wrap gap-1.5">
                 <span className="px-2 py-0.5 rounded bg-surface-container-high text-primary font-code-md text-label-sm">
-                  Spring Boot 3
+                  Spring Boot
                 </span>
                 <span className="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-code-md text-label-sm">
-                  Java 17
+                  Java
                 </span>
                 <span className="px-2 py-0.5 rounded bg-surface-container-high text-secondary font-code-md text-label-sm">
                   PostgreSQL
@@ -211,23 +193,23 @@ export function ExperienceSection() {
                   AWS S3
                 </span>
                 <span className="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-code-md text-label-sm">
-                  Docker
+                  JPA / Hibernate
                 </span>
                 <span className="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-code-md text-label-sm">
-                  Apache POI
+                  Docker
                 </span>
               </div>
               <div className="pt-3 border-t border-outline-variant/20 space-y-1.5">
-                <div className="text-label-sm font-label-sm text-on-surface-variant flex justify-between">
-                  <span>Batch Ingestion</span>
-                  <span className="text-primary font-semibold">
-                    10k rows &lt; 2.4s
+                <div className="text-label-sm font-label-sm text-on-surface-variant flex justify-between gap-2">
+                  <span>Engagement</span>
+                  <span className="text-primary font-semibold text-right">
+                    Client &amp; CRM Systems
                   </span>
                 </div>
-                <div className="text-label-sm font-label-sm text-on-surface-variant flex justify-between">
-                  <span>N+1 Reduction</span>
-                  <span className="text-secondary font-semibold">
-                    80% latency cut
+                <div className="text-label-sm font-label-sm text-on-surface-variant flex justify-between gap-2">
+                  <span>Key Focus</span>
+                  <span className="text-secondary font-semibold text-right">
+                    APIs &amp; N+1 Fixes
                   </span>
                 </div>
               </div>
@@ -235,11 +217,11 @@ export function ExperienceSection() {
           </div>
         </div>
 
-        {/* Experience Card 3: Saral ERP */}
+        {/* Experience 3: Saral ERP */}
         <div className="p-6 md:p-8 rounded-lg bg-surface-container-low border border-outline-variant/30 space-y-6 interactive-card">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-outline-variant/20 pb-4">
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-headline-sm font-headline-sm text-on-surface">
                   Saral ERP Solution Pvt. Ltd.
                 </h3>
@@ -248,8 +230,7 @@ export function ExperienceSection() {
                 </span>
               </div>
               <div className="text-code-md font-code-md text-secondary mt-1">
-                Software Developer — Enterprise ERP &amp; Complex SQL
-                Architecture
+                Software Developer — ASP.NET Web Forms, VB.NET &amp; SQL Server
               </div>
             </div>
             <div className="font-code-md text-code-md text-on-surface-variant flex items-center gap-1.5">
@@ -262,68 +243,69 @@ export function ExperienceSection() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-8 space-y-3">
               <p className="text-body-md font-body-md text-on-surface-variant">
-                Engineered mission-critical ERP backends spanning academic
-                exams, inventory ledger tracking, and specialized enterprise
-                matchmaking databases.
+                Developed and maintained enterprise ERP modules covering
+                Inventory Management, Examination Management, and Matrimonial
+                Management.
               </p>
               <ul className="space-y-2 text-body-md font-body-md text-on-surface-variant list-disc pl-5">
                 <li>
                   <strong className="text-on-surface">
-                    Transactional Stored Procedures:
+                    Enterprise ERP Modules:
                   </strong>{" "}
-                  Authored and optimized over 30+ complex multi-table T-SQL
-                  Stored Procedures and triggers maintaining ledger consistency
-                  across concurrent write loads.
+                  Built and maintained workflows across Inventory, Examination,
+                  and Matrimonial Management using ASP.NET Web Forms, VB.NET,
+                  and SQL Server.
                 </li>
                 <li>
                   <strong className="text-on-surface">
-                    Granular RBAC Security:
+                    SQL Queries &amp; Stored Procedures:
                   </strong>{" "}
-                  Built hierarchical permission matrices mapping dozens of
-                  institutional roles with dynamic row-level access filters.
+                  Implemented and enhanced business workflows, database
+                  operations, and data retrieval logic using SQL queries and
+                  stored procedures.
                 </li>
                 <li>
                   <strong className="text-on-surface">
-                    Legacy Database Optimization:
+                    Core Application Features:
                   </strong>{" "}
-                  Performed schema refactoring, re-indexing fragmented tables,
-                  and eliminating cross-joins, transforming high-latency
-                  multi-second reports into sub-300ms executions.
+                  Implemented CRUD operations, search, filtering, sorting,
+                  pagination, role-based access control, and formatted PDF
+                  generation across relevant modules.
                 </li>
               </ul>
             </div>
             <div className="lg:col-span-4 p-4 rounded bg-surface-container border border-outline-variant/20 space-y-3">
               <div className="text-label-sm font-label-sm text-on-surface-variant uppercase">
-                Runtime Stack
+                Stack
               </div>
               <div className="flex flex-wrap gap-1.5">
-                <span className="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-code-md text-label-sm">
-                  Java Enterprise
-                </span>
                 <span className="px-2 py-0.5 rounded bg-surface-container-high text-secondary font-code-md text-label-sm">
-                  MS SQL Server
+                  ASP.NET Web Forms
+                </span>
+                <span className="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-code-md text-label-sm">
+                  VB.NET
                 </span>
                 <span className="px-2 py-0.5 rounded bg-surface-container-high text-tertiary font-code-md text-label-sm">
-                  T-SQL Stored Procs
+                  MS SQL Server
                 </span>
                 <span className="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-code-md text-label-sm">
-                  RBAC Systems
+                  Stored Procedures
                 </span>
                 <span className="px-2 py-0.5 rounded bg-surface-container-high text-primary font-code-md text-label-sm">
-                  Query Profiler
+                  RBAC &amp; PDF Gen
                 </span>
               </div>
               <div className="pt-3 border-t border-outline-variant/20 space-y-1.5">
-                <div className="text-label-sm font-label-sm text-on-surface-variant flex justify-between">
-                  <span>Report Optimization</span>
-                  <span className="text-secondary font-semibold">
-                    &gt;70% speedup
+                <div className="text-label-sm font-label-sm text-on-surface-variant flex justify-between gap-2">
+                  <span>Modules</span>
+                  <span className="text-secondary font-semibold text-right">
+                    Inventory · Exam · ERP
                   </span>
                 </div>
-                <div className="text-label-sm font-label-sm text-on-surface-variant flex justify-between">
-                  <span>Data Integrity</span>
-                  <span className="text-primary font-semibold">
-                    ACID Guaranteed
+                <div className="text-label-sm font-label-sm text-on-surface-variant flex justify-between gap-2">
+                  <span>Database</span>
+                  <span className="text-primary font-semibold text-right">
+                    SQL Server
                   </span>
                 </div>
               </div>

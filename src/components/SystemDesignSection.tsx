@@ -4,26 +4,26 @@ export function SystemDesignSection() {
       <div className="flex items-center justify-between border-b border-outline-variant/20 pb-4">
         <div>
           <span className="font-label-sm text-label-sm text-primary uppercase tracking-wider">
-            {"// High-Availability Blueprints"}
+            {"// Reference Architecture Blueprints"}
           </span>
           <h2 className="text-headline-lg font-headline-lg text-on-surface">
-            System Design Visualizations
+            System Design Patterns
           </h2>
         </div>
         <span className="font-code-md text-code-md text-on-surface-variant hidden md:inline-block">
-          Deterministic Architectural Patterns
+          Conceptual blueprints (non-benchmark)
         </span>
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Architecture 1: Real-Time Chat System */}
+        {/* Pattern 1: Real-Time Chat */}
         <div className="p-6 rounded-lg bg-surface-container-low border border-outline-variant/30 space-y-4 interactive-card">
-          <div className="flex items-center justify-between border-b border-outline-variant/20 pb-3">
+          <div className="flex items-center justify-between border-b border-outline-variant/20 pb-3 gap-2">
             <div className="flex items-center gap-2">
               <span className="material-symbols-outlined text-secondary text-lg">
                 chat
               </span>
               <h3 className="text-headline-sm font-headline-sm text-on-surface">
-                Real-Time Chat System
+                Real-Time Chat Fanout
               </h3>
             </div>
             <span className="font-code-md text-label-sm text-secondary">
@@ -31,152 +31,144 @@ export function SystemDesignSection() {
             </span>
           </div>
           <p className="text-body-sm font-body-sm text-on-surface-variant">
-            Horizontal scalability across multi-node Spring WebSocket clusters
-            with state distributed over Redis Pub/Sub topics. Zero message loss
-            ensured via write-behind persistent worker queues.
+            Scaling WebSocket/Socket.IO messaging across multiple backend
+            instances by publishing chat events through Redis Pub/Sub and
+            serving recent history from cache with database fallback.
           </p>
           <div className="p-3.5 rounded bg-surface-container-lowest border border-outline-variant/20 font-code-md text-label-sm space-y-2 text-on-surface-variant">
-            <div className="flex items-center justify-between text-on-surface">
-              <span>[Client Nodes]</span> → <span>[NLB Layer]</span> →{" "}
-              <span>[Spring WebSocket Pods (A, B, C)]</span>
+            <div className="flex flex-wrap items-center justify-between gap-1 text-on-surface">
+              <span>[Clients]</span> → <span>[Load Balancer]</span> →{" "}
+              <span>[App Instances]</span>
             </div>
             <div className="p-2 rounded bg-surface-container border border-secondary/20 text-center text-secondary">
-              ↑↓ Redis Channel: pub/sub fanout • Heartbeat 25s
+              ↑↓ Redis Pub/Sub Channel · Recent-Message Cache
             </div>
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-primary">Cache: Redis (Sliding TTL)</span>
-              <span className="text-tertiary">Fallback: PG Read Replica</span>
+            <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
+              <span className="text-primary">Read Path: Cache-First</span>
+              <span className="text-tertiary">Fallback: SQL Database</span>
             </div>
           </div>
           <div className="text-label-sm font-label-sm text-on-surface-variant flex justify-between pt-1">
-            <span>Concurrency: 50,000 active sockets</span>
-            <span className="text-primary">P99 Fanout: &lt;15ms</span>
+            <span>Pattern: Pub/Sub Fanout</span>
+            <span className="text-primary">Stateless Edge Nodes</span>
           </div>
         </div>
 
-        {/* Architecture 2: Asynchronous Notification Engine */}
+        {/* Pattern 2: Autonomous AI Catalogue Pipeline */}
         <div className="p-6 rounded-lg bg-surface-container-low border border-outline-variant/30 space-y-4 interactive-card">
-          <div className="flex items-center justify-between border-b border-outline-variant/20 pb-3">
+          <div className="flex items-center justify-between border-b border-outline-variant/20 pb-3 gap-2">
             <div className="flex items-center gap-2">
               <span className="material-symbols-outlined text-primary text-lg">
-                notifications_active
+                auto_awesome
               </span>
               <h3 className="text-headline-sm font-headline-sm text-on-surface">
-                Asynchronous Notification Engine
+                AI Catalogue Processing Flow
               </h3>
             </div>
             <span className="font-code-md text-label-sm text-primary">
-              Idempotent Queue Worker
+              Next.js + Prisma + AI
             </span>
           </div>
           <p className="text-body-sm font-body-sm text-on-surface-variant">
-            Decoupled transactional event dispatch pipeline. Guaranteed
-            at-least-once delivery with idempotency keys in Redis, exponential
-            backoff retries, and dead-letter queues (DLQ).
+            Reference workflow for ingesting unstructured product inputs,
+            running AI-assisted extraction and enrichment steps, validating
+            structured records, and persisting them to PostgreSQL.
           </p>
           <div className="p-3.5 rounded bg-surface-container-lowest border border-outline-variant/20 font-code-md text-label-sm space-y-2 text-on-surface-variant">
-            <div className="flex items-center justify-between text-on-surface">
-              <span>[Event Publisher]</span> →{" "}
-              <span>[Message Queue / Event Bus]</span> →{" "}
-              <span>[Worker Pods]</span>
+            <div className="flex flex-wrap items-center justify-between gap-1 text-on-surface">
+              <span>[Raw Product Data]</span> →{" "}
+              <span>[AI Orchestration]</span> →{" "}
+              <span>[Schema Validation]</span>
             </div>
             <div className="p-2 rounded bg-surface-container border border-primary/20 text-center text-primary">
-              Idempotency Verification (Redis SETNX key TTL 24h)
+              Normalization · Enrichment · Human-Review Queue
             </div>
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-secondary">
-                Dispatch: Email / SMS / WebPush
-              </span>
-              <span className="text-error">Retry Limit → DLQ Postgres</span>
+            <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
+              <span className="text-secondary">ORM: Prisma Type-Safe Layer</span>
+              <span className="text-tertiary">Store: PostgreSQL</span>
             </div>
           </div>
           <div className="text-label-sm font-label-sm text-on-surface-variant flex justify-between pt-1">
-            <span>Throughput: 1,200 events/sec</span>
-            <span className="text-primary">Duplicate Rate: 0.00%</span>
+            <span>Pattern: Orchestrated Workflow</span>
+            <span className="text-primary">Structured Output</span>
           </div>
         </div>
 
-        {/* Architecture 3: Food Delivery Backend Architecture */}
+        {/* Pattern 3: Bulk Import & Object Storage */}
         <div className="p-6 rounded-lg bg-surface-container-low border border-outline-variant/30 space-y-4 interactive-card">
-          <div className="flex items-center justify-between border-b border-outline-variant/20 pb-3">
+          <div className="flex items-center justify-between border-b border-outline-variant/20 pb-3 gap-2">
             <div className="flex items-center gap-2">
               <span className="material-symbols-outlined text-tertiary text-lg">
-                local_shipping
+                upload_file
               </span>
               <h3 className="text-headline-sm font-headline-sm text-on-surface">
-                Food Delivery Backend Architecture
+                Bulk Excel Import &amp; S3 Storage
               </h3>
             </div>
             <span className="font-code-md text-label-sm text-tertiary">
-              Saga / Distributed Order Flow
+              Validation &amp; Persistence
             </span>
           </div>
           <p className="text-body-sm font-body-sm text-on-surface-variant">
-            Microservice workflow handling orders, dynamic cart calculations,
-            driver location polling, restaurant order acceptance, and webhook
-            payment confirmations.
+            Decoupling file storage from application servers using AWS S3,
+            coupled with staged parsing, row-level validation, data
+            transformation, and bulk database persistence.
           </p>
           <div className="p-3.5 rounded bg-surface-container-lowest border border-outline-variant/20 font-code-md text-label-sm space-y-2 text-on-surface-variant">
-            <div className="flex items-center justify-between text-on-surface">
-              <span>[Client API]</span> → <span>[API Gateway]</span> →{" "}
-              <span>[Order Service Orchestrator]</span>
+            <div className="flex flex-wrap items-center justify-between gap-1 text-on-surface">
+              <span>[Upload]</span> → <span>[AWS S3]</span> →{" "}
+              <span>[Parse &amp; Validate]</span>
             </div>
             <div className="p-2 rounded bg-surface-container border border-tertiary/20 text-center text-tertiary">
-              Distributed Transaction: Payment • Inventory • Driver Geo-Query
+              Transform Records · Flag Invalid Rows · Batch Persist
             </div>
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-primary">
-                Geo: Redis GEOHASH driver pings
-              </span>
-              <span className="text-secondary">
-                Payment: Webhook Reconciliation
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
+              <span className="text-primary">Storage: Stateless App Server</span>
+              <span className="text-secondary">Target: PostgreSQL</span>
             </div>
           </div>
           <div className="text-label-sm font-label-sm text-on-surface-variant flex justify-between pt-1">
-            <span>Saga Rollback: Automatic</span>
-            <span className="text-primary">Isolation: Read-Committed</span>
+            <span>Pattern: ETL Pipeline</span>
+            <span className="text-primary">Row-Level Validation</span>
           </div>
         </div>
 
-        {/* Architecture 4: Food Ingredient Scanner & Rules Engine */}
+        {/* Pattern 4: Secure Stateless REST API */}
         <div className="p-6 rounded-lg bg-surface-container-low border border-outline-variant/30 space-y-4 interactive-card">
-          <div className="flex items-center justify-between border-b border-outline-variant/20 pb-3">
+          <div className="flex items-center justify-between border-b border-outline-variant/20 pb-3 gap-2">
             <div className="flex items-center gap-2">
               <span className="material-symbols-outlined text-primary text-lg">
-                document_scanner
+                verified_user
               </span>
               <h3 className="text-headline-sm font-headline-sm text-on-surface">
-                Food Ingredient Scanner Engine
+                Stateless Auth &amp; Audit Pipeline
               </h3>
             </div>
             <span className="font-code-md text-label-sm text-primary">
-              OCR Pipeline &amp; Rules Engine
+              Spring Security + AOP
             </span>
           </div>
           <p className="text-body-sm font-body-sm text-on-surface-variant">
-            Pipeline that ingests food label imagery, executes asynchronous OCR
-            extraction, normalizes allergen strings, and queries user
-            intolerance profiles against allergen knowledge graphs.
+            Combining JWT access and refresh token authentication with
+            role-based access control, cross-cutting AOP audit logging, and
+            versioned Flyway database migrations.
           </p>
           <div className="p-3.5 rounded bg-surface-container-lowest border border-outline-variant/20 font-code-md text-label-sm space-y-2 text-on-surface-variant">
-            <div className="flex items-center justify-between text-on-surface">
-              <span>[Label Upload]</span> → <span>[AWS S3 Bucket]</span> →{" "}
-              <span>[Async OCR Worker]</span>
+            <div className="flex flex-wrap items-center justify-between gap-1 text-on-surface">
+              <span>[Client]</span> → <span>[JWT Filter]</span> →{" "}
+              <span>[RBAC + AOP]</span>
             </div>
             <div className="p-2 rounded bg-surface-container border border-primary/20 text-center text-primary">
-              Text Tokenization &amp; Levenshtein Normalizer
+              Access / Refresh Token Check · Activity Logging
             </div>
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-secondary">Allergen Evaluation Matrix</span>
-              <span className="text-on-surface">
-                Response: Safety Flag &amp; Health Score
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
+              <span className="text-secondary">Docs: Swagger / OpenAPI</span>
+              <span className="text-tertiary">Migrations: Flyway</span>
             </div>
           </div>
           <div className="text-label-sm font-label-sm text-on-surface-variant flex justify-between pt-1">
-            <span>Classification: Rule-Driven</span>
-            <span className="text-primary">Worker Latency: &lt;450ms</span>
+            <span>Pattern: Defense in Depth</span>
+            <span className="text-primary">Role-Based Access</span>
           </div>
         </div>
       </div>

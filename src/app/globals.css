@@ -100,12 +100,42 @@
   border-radius: inherit;
 }
 
-/* Card Micro-interactions: lift and glow hover */
-.interactive-card {
+/* Card Micro-interactions: lift, glow hover, and cursor spotlight */
+.interactive-card,
+.interactive-card-cyan {
+  position: relative;
   transition:
     transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
     border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.interactive-card::before,
+.interactive-card-cyan::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.interactive-card::before {
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(78, 222, 163, 0.085),
+    transparent 60%
+  );
+}
+.interactive-card-cyan::before {
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(76, 215, 246, 0.095),
+    transparent 60%
+  );
+}
+.interactive-card:hover::before,
+.interactive-card-cyan:hover::before {
+  opacity: 1;
 }
 .interactive-card:hover {
   transform: translateY(-2px);

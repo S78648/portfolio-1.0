@@ -10,17 +10,9 @@ import {
   type ReactNode,
 } from "react";
 
-interface TelemetryState {
-  redisLatency: string;
-  hikariPool: string;
-  p99: string;
-}
-
 interface PortfolioContextValue {
   showToast: (msg: string) => void;
   copyToClipboard: (text: string, customMessage?: string) => void;
-  telemetry: TelemetryState;
-  triggerMetricsInspector: () => void;
 }
 
 const PortfolioContext = createContext<PortfolioContextValue | null>(null);
@@ -29,12 +21,6 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
   const [toastMsg, setToastMsg] = useState("Copied to clipboard!");
   const [toastVisible, setToastVisible] = useState(false);
   const toastTimerRef = useRef<number | null>(null);
-
-  const [telemetry, setTelemetry] = useState<TelemetryState>({
-    redisLatency: "Latency: 1.2ms",
-    hikariPool: "Pool: 20/20 active",
-    p99: "Avg P99: 18ms",
-  });
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -100,19 +86,8 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     [fallbackCopy, showToast]
   );
 
-  const triggerMetricsInspector = useCallback(() => {
-    setTelemetry({
-      redisLatency: `Latency: ${(1.0 + Math.random() * 0.5).toFixed(1)}ms`,
-      hikariPool: "Pool: 20/20 active",
-      p99: `Avg P99: ${Math.floor(16 + Math.random() * 4)}ms`,
-    });
-    showToast("JVM Hikari & Redis cluster telemetry synced: 0 latency jitter");
-  }, [showToast]);
-
   return (
-    <PortfolioContext.Provider
-      value={{ showToast, copyToClipboard, telemetry, triggerMetricsInspector }}
-    >
+    <PortfolioContext.Provider value={{ showToast, copyToClipboard }}>
       {/* Copy Feedback Tooltip Toast */}
       <div
         className={`fixed bottom-6 right-6 z-50 pointer-events-none flex items-center gap-2 px-3.5 py-2 rounded bg-surface-container-high border border-primary/40 shadow-xl text-primary font-code-md text-code-md ${
