@@ -68,7 +68,7 @@ const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Sumit Sirohi",
-  jobTitle: "Backend Engineer & Founding Technical Lead",
+  jobTitle: "Backend Engineer & Technical Lead",
   url: SITE_URL,
   email: "mailto:sirohisumit4@gmail.com",
   address: {

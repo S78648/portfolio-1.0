@@ -23,7 +23,7 @@ export function ExperienceSection() {
                 </span>
               </div>
               <div className="text-code-md font-code-md text-primary mt-1">
-                Founding Technical Lead — AI &amp; Full-Stack Engineering
+                Technical Lead — AI &amp; Full-Stack Engineering
               </div>
             </div>
             <div className="font-code-md text-code-md text-on-surface-variant flex items-center gap-1.5">

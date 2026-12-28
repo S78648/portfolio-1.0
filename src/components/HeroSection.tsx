@@ -47,7 +47,7 @@ export function HeroSection() {
         >
           Software engineer with ~3 years of experience building scalable REST
           APIs, SQL-backed enterprise modules, real-time messaging systems, and
-          AI-powered full-stack applications. Currently Founding Technical Lead
+          AI-powered full-stack applications. Currently Technical Lead
           at <strong className="text-on-surface">Stratisca</strong>, shipping an
           autonomous product catalogue platform with Next.js, Prisma, and
           PostgreSQL.
