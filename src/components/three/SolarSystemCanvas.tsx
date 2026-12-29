@@ -506,6 +506,13 @@ export default function SolarSystemCanvas() {
         const rt = bodyRuntime[cfg.id];
         if (!rt) return;
 
+        // Hide floating 3D labels while a planet page drawer is open for a clean, unobstructed view
+        if (panelOpen) {
+          el.style.opacity = "0";
+          el.style.pointerEvents = "none";
+          return;
+        }
+
         tempVec.copy(rt.group.position);
         tempVec.y += cfg.size + (cfg.kind === "sun" ? 0.52 : 0.4);
         tempVec.project(camera);
@@ -513,20 +520,31 @@ export default function SolarSystemCanvas() {
         const inFront = tempVec.z < 1 && tempVec.z > -1;
         const x = (tempVec.x * 0.5 + 0.5) * w;
         const y = (-tempVec.y * 0.5 + 0.5) * h;
-        const isSelected = signalRef.current.activeBody === cfg.id && panelOpen;
         const isHovered = signalRef.current.hoveredBody === cfg.id;
         const offscreen = x < -40 || x > w + 40 || y < -40 || y > h + 40;
 
-        if (!inFront || offscreen || (panelOpen && !isSelected)) {
+        if (!inFront || offscreen) {
           el.style.opacity = "0";
           el.style.pointerEvents = "none";
           return;
         }
 
         el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -100%)`;
-        el.style.opacity = isHovered || isSelected ? "1" : cfg.kind === "sun" ? "0.95" : "0.72";
+        el.style.opacity = isHovered ? "1" : cfg.kind === "sun" ? "0.95" : "0.72";
         el.style.pointerEvents = "auto";
       });
+    };
+
+    const upVec = new THREE.Vector3(0, 1, 0);
+    const radialVec = new THREE.Vector3();
+    const camDirVec = new THREE.Vector3();
+    const camRightVec = new THREE.Vector3();
+    const yAxis = new THREE.Vector3(0, 1, 0);
+    const drawerWidthFraction = () => {
+      const w = window.innerWidth;
+      if (w < 768) return 0;
+      const drawerPx = w >= 1024 ? Math.min(780, w * 0.52) : Math.min(720, w * 0.56);
+      return drawerPx / w;
     };
 
     let rafId = 0;
@@ -613,22 +631,58 @@ export default function SolarSystemCanvas() {
       });
 
       if (signal.panelOpen) {
-        const activeRt = bodyRuntime[signal.activeBody] ?? bodyRuntime.hero;
+        const activeId = signal.activeBody;
+        const activeRt = bodyRuntime[activeId] ?? bodyRuntime.hero;
         const wp = activeRt.group.position;
-        const mobileNow = window.innerWidth < 768;
-        const dist = Math.max(activeRt.size * (mobileNow ? 5.6 : 4.2), 2.8);
+        const w = window.innerWidth;
+        const mobileNow = w < 768;
 
-        const offsetAngle = Math.atan2(wp.z, wp.x) + 0.58;
-        desiredLook.set(
-          wp.x + (mobileNow ? 0 : dist * 0.44),
-          wp.y,
-          wp.z
+        // Account for Saturn's rings and Earth's moon so every body frames at consistent scale
+        const visualRadius =
+          activeId === "credentials"
+            ? activeRt.size * 2.15
+            : activeId === "projects"
+              ? activeRt.size * 1.45
+              : activeRt.size;
+
+        const fovRad = THREE.MathUtils.degToRad(camera.fov * 0.5);
+        const dist = Math.max(
+          (visualRadius / Math.tan(fovRad)) * (mobileNow ? 3.2 : 2.35),
+          2.6
         );
-        desiredCamPos.set(
-          wp.x + Math.cos(offsetAngle) * dist,
-          wp.y + dist * 0.34,
-          wp.z + Math.sin(offsetAngle) * dist
-        );
+
+        // Compute consistent camera direction from Sun-lit side of the planet
+        if (activeId === "hero" || wp.lengthSq() < 0.001) {
+          camDirVec.set(0.28, 0.2, 0.94).normalize();
+        } else {
+          // Point from planet back toward Sun, rotated ~32deg for dramatic crescent lighting
+          radialVec.copy(wp).negate().normalize();
+          camDirVec.copy(radialVec).applyAxisAngle(yAxis, 0.62);
+          camDirVec.y = 0.2;
+          camDirVec.normalize();
+        }
+
+        // Camera screen-right axis so offset ALWAYS frames planet in the open left space
+        camRightVec.crossVectors(upVec, camDirVec).normalize();
+
+        if (mobileNow) {
+          const halfH = Math.tan(fovRad) * dist;
+          desiredLook.copy(wp);
+          desiredLook.y -= halfH * 0.3;
+          desiredCamPos.copy(desiredLook).addScaledVector(camDirVec, dist);
+        } else {
+          const halfW = Math.tan(fovRad) * dist * camera.aspect;
+          const dw = drawerWidthFraction(); // e.g. 0.52 (drawer occupies right 52%)
+          const railLeftFraction = Math.min(132 / w, 0.14);
+          // Desired screen center of the planet inside [railLeftFraction .. 1 - dw]
+          const visibleCenter = (railLeftFraction + (1 - dw)) * 0.5;
+          // NDC x in [-1, 1]; shift lookTarget RIGHT by -ndcX * halfW so planet sits at visibleCenter
+          const targetNdcX = visibleCenter * 2 - 1;
+          const shiftRight = -targetNdcX * halfW;
+
+          desiredLook.copy(wp).addScaledVector(camRightVec, shiftRight);
+          desiredCamPos.copy(desiredLook).addScaledVector(camDirVec, dist);
+        }
       } else {
         if (!isDragging && !prefersReducedMotion && !signal.pauseOrbits) {
           targetSpherical.theta += dt * 0.022;
@@ -647,8 +701,8 @@ export default function SolarSystemCanvas() {
         );
       }
 
-      camera.position.lerp(desiredCamPos, 0.055);
-      lookTarget.lerp(desiredLook, 0.075);
+      camera.position.lerp(desiredCamPos, 0.085);
+      lookTarget.lerp(desiredLook, 0.1);
       camera.lookAt(lookTarget);
 
       updateLabels();
