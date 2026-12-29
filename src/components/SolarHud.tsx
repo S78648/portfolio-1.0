@@ -119,10 +119,14 @@ export function SolarHud() {
         </div>
       )}
 
-      {/* Bottom Monochrome Planet Dock */}
+      {/* Planet Dock: Centered horizontally on overview, shrinks to compact left-side vertical rail when a page drawer is open */}
       <nav
         aria-label="Solar system planets navigation"
-        className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 max-w-[calc(100vw-20px)] flex items-center gap-1 px-2 py-1.5 rounded-full bg-black/90 backdrop-blur-xl border border-white/15 shadow-2xl overflow-x-auto no-scrollbar"
+        className={`fixed z-[55] flex items-center bg-black/90 backdrop-blur-xl border border-white/15 shadow-2xl transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] no-scrollbar ${
+          panelOpen
+            ? "bottom-3 left-1/2 -translate-x-1/2 max-w-[calc(100vw-20px)] overflow-x-auto gap-1 px-2 py-1.5 rounded-full md:bottom-auto md:top-1/2 md:-translate-y-1/2 md:left-5 md:translate-x-0 md:flex-col md:items-stretch md:gap-0.5 md:p-1.5 md:rounded-2xl md:max-w-none md:overflow-visible"
+            : "bottom-4 left-1/2 -translate-x-1/2 max-w-[calc(100vw-20px)] overflow-x-auto gap-1 px-2 py-1.5 rounded-full"
+        }`}
       >
         {SOLAR_BODIES.map((body) => {
           const isActive = panelOpen && activeChapter === body.id;
@@ -132,7 +136,11 @@ export function SolarHud() {
             <button
               key={body.id}
               aria-current={highlighted ? "true" : undefined}
-              className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full font-code-md text-[10px] uppercase tracking-wider transition-all cursor-pointer ${
+              className={`shrink-0 flex items-center gap-1.5 rounded-full font-code-md text-[10px] uppercase tracking-wider transition-all cursor-pointer ${
+                panelOpen
+                  ? "px-2.5 py-1.5 md:px-2.5 md:py-1.5 md:rounded-xl md:justify-start"
+                  : "px-3 py-1.5"
+              } ${
                 highlighted
                   ? "bg-white text-black font-semibold"
                   : "text-neutral-400 hover:text-white hover:bg-white/[0.06]"
@@ -148,7 +156,9 @@ export function SolarHud() {
                   body.kind === "sun" ? "w-2 h-2" : "w-1.5 h-1.5"
                 } ${highlighted ? "bg-black" : "bg-neutral-500"}`}
               />
-              <span>{body.planetName}</span>
+              <span className={panelOpen ? "md:text-[9px]" : ""}>
+                {body.planetName}
+              </span>
             </button>
           );
         })}
