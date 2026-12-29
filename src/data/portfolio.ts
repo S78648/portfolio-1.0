@@ -190,7 +190,7 @@ export const PROFILE = {
   location: "India",
   timezone: "IST (UTC +05:30)",
   email: "sirohisumit4@gmail.com",
-  resumePath: "/Sumit_Oct_2026_Resume_Latest.pdf",
+  resumePath: "/Sumit_2027_Resume.pdf",
   resumeFilename: "Sumit_Sirohi_Resume.pdf",
   github: "https://github.com/S78648",
   githubLabel: "github.com/S78648",
