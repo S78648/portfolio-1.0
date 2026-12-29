@@ -1216,7 +1216,7 @@ export default function SolarSystemCanvas() {
         }
       }
 
-      // Camera positioning: center the selected planet directly beneath the floating 3D spatial panel
+      // Camera positioning: epic LOW-ORBIT horizon framing (massive curved planetary limb rising across the bottom behind the floating holographic card!)
       if (signal.panelOpen) {
         const activeId = signal.activeBody;
         const activeRt = bodyRuntime[activeId] ?? bodyRuntime.hero;
@@ -1226,23 +1226,24 @@ export default function SolarSystemCanvas() {
 
         const visualRadius =
           activeId === "credentials"
-            ? activeRt.size * 2.15
-            : activeId === "projects" || activeId === "tech-stack"
-              ? activeRt.size * 1.48
-              : activeRt.size;
+            ? activeRt.size * 1.45
+            : activeRt.size;
 
         const fovRad = THREE.MathUtils.degToRad(camera.fov * 0.5);
+        // Very close low-orbit distance so the curved planet horizon fills the bottom width like a cinematic orbital shot
         const dist = Math.max(
-          (visualRadius / Math.tan(fovRad)) * (mobileNow ? 3.8 : 3.25),
-          3.2
+          (visualRadius / Math.tan(fovRad)) * (mobileNow ? 1.85 : 1.42),
+          1.45
         );
 
+        // Position camera slightly on the night/crescent edge looking toward the bright sunlit limb rising behind the card
         if (activeId === "hero" || worldPosTmp.lengthSq() < 0.001) {
-          camDirVec.set(0.24, 0.22, 0.94).normalize();
+          camDirVec.set(0.18, 0.28, 0.94).normalize();
         } else {
           radialVec.copy(worldPosTmp).negate().normalize();
-          camDirVec.copy(radialVec).applyAxisAngle(yAxis, 0.56);
-          camDirVec.y = 0.24;
+          // Rotate ~105° so the Sun lights the curved TOP horizon from behind like a sunrise from orbit!
+          camDirVec.copy(radialVec).applyAxisAngle(yAxis, 1.82);
+          camDirVec.y = 0.26;
           camDirVec.normalize();
         }
 
@@ -1251,8 +1252,8 @@ export default function SolarSystemCanvas() {
 
         const halfH = Math.tan(fovRad) * dist;
         desiredLook.copy(worldPosTmp);
-        // Shift lookTarget UP so the planet anchors dead-center BELOW the floating 3D panel!
-        desiredLook.addScaledVector(camUpVec, halfH * (mobileNow ? 0.52 : 0.62));
+        // Push the planet DOWN sharply so only its dramatic curved upper horizon arcs cleanly across the bottom ~35%!
+        desiredLook.addScaledVector(camUpVec, halfH * (mobileNow ? 0.85 : 1.12));
         desiredCamPos.copy(desiredLook).addScaledVector(camDirVec, dist);
       } else {
         if (!isDragging && !prefersReducedMotion && !signal.pauseOrbits) {

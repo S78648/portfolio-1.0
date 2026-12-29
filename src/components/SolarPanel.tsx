@@ -66,13 +66,13 @@ export function SolarPanel() {
     ];
   const nextBody = SOLAR_BODIES[(activeChapterIdx + 1) % SOLAR_BODIES.length];
 
-  // Smooth 3D spatial tilt following cursor position
+  // Smooth holographic 3D perspective tilt following cursor
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
   const smoothX = useSpring(pointerX, { stiffness: 120, damping: 20 });
   const smoothY = useSpring(pointerY, { stiffness: 120, damping: 20 });
-  const rotateY = useTransform(smoothX, [-1, 1], [-5.5, 5.5]);
-  const rotateX = useTransform(smoothY, [-1, 1], [6, -2.5]);
+  const rotateY = useTransform(smoothX, [-1, 1], [-4.5, 4.5]);
+  const rotateX = useTransform(smoothY, [-1, 1], [4.5, -2.5]);
 
   useEffect(() => {
     if (!panelOpen) return;
@@ -152,124 +152,167 @@ export function SolarPanel() {
     <AnimatePresence>
       {panelOpen && (
         <div
-          className="fixed inset-x-0 top-14 md:top-20 bottom-[21dvh] md:bottom-[26dvh] z-40 flex flex-col items-center justify-end pointer-events-none px-4 md:px-8"
-          style={{ perspective: "1350px" }}
+          className="fixed inset-x-0 top-14 md:top-20 bottom-[16dvh] md:bottom-[24dvh] z-40 flex items-center justify-center pointer-events-none px-4 md:px-10"
+          style={{ perspective: "1400px" }}
         >
-          {/* Centered Floating Spatial 3D Card hovering directly above the planet */}
-          <motion.section
-            key="solar-3d-panel"
+          {/* Floating Holographic Glass Frame Wrapper with delicate orbiting wireframe arcs */}
+          <motion.div
+            key="solar-holo-wrapper"
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            aria-label={`${currentBody.planetName} — ${currentBody.label}`}
-            className="pointer-events-auto relative w-full max-w-[780px] max-h-full flex flex-col rounded-2xl border border-white/20 bg-black/45 backdrop-blur-md shadow-[0_32px_90px_rgba(0,0,0,0.85),0_0_0_1px_rgba(255,255,255,0.06)_inset] overflow-hidden"
-            exit={{ opacity: 0, y: 26, scale: 0.94 }}
-            initial={{ opacity: 0, y: 34, scale: 0.92 }}
+            className="relative w-full max-w-[820px] max-h-full flex flex-col items-center pointer-events-auto"
+            exit={{ opacity: 0, y: 24, scale: 0.94 }}
+            initial={{ opacity: 0, y: 36, scale: 0.92 }}
             style={{
               rotateX,
               rotateY,
               transformStyle: "preserve-3d",
-              transformOrigin: "center bottom",
             }}
-            transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
           >
-            {/* Subtle top spatial rim highlight */}
+            {/* Delicate orbital arcs & tiny glowing satellite nodes wrapping around the floating card */}
+            <svg
+              aria-hidden="true"
+              className="hidden sm:block pointer-events-none absolute -inset-x-24 -inset-y-12 w-[calc(100%+12rem)] h-[calc(100%+6rem)] opacity-75"
+              fill="none"
+              viewBox="0 0 1000 560"
+              preserveAspectRatio="xMidYMid meet"
+            >
+              <ellipse
+                cx="500"
+                cy="290"
+                rx="465"
+                ry="165"
+                stroke="rgba(255,255,255,0.22)"
+                strokeWidth="0.9"
+                strokeDasharray="3 6"
+                transform="rotate(-11 500 290)"
+              />
+              <ellipse
+                cx="500"
+                cy="285"
+                rx="430"
+                ry="120"
+                stroke="rgba(255,255,255,0.14)"
+                strokeWidth="0.8"
+                transform="rotate(9 500 285)"
+              />
+              {/* Glowing node dots sitting on the orbital arcs */}
+              <circle cx="88" cy="316" r="3.5" fill="#ffffff" opacity="0.85" />
+              <circle cx="88" cy="316" r="9" fill="#ffffff" opacity="0.16" />
+              <circle cx="916" cy="242" r="4" fill="#ffffff" opacity="0.9" />
+              <circle cx="916" cy="242" r="11" fill="#ffffff" opacity="0.18" />
+              <circle cx="672" cy="126" r="2.6" fill="#d4d4d4" opacity="0.8" />
+              <circle cx="290" cy="442" r="2.6" fill="#d4d4d4" opacity="0.7" />
+              <circle cx="842" cy="378" r="2.2" fill="#ffffff" opacity="0.6" />
+            </svg>
+
+            {/* Atmospheric Horizon Backlight Bloom rising behind the bottom edge */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/55 to-transparent"
+              className="pointer-events-none absolute -bottom-10 left-1/2 -translate-x-1/2 w-[78%] h-24 rounded-full bg-white/[0.14] blur-3xl"
+            />
+            {/* Top-center subtle optical edge flare */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 w-[45%] h-4 rounded-full bg-white/30 blur-xl"
             />
 
-            {/* Header with Mobile Grab Handle + Single Solar Map button */}
-            <div
-              className="flex flex-col px-5 md:px-8 pt-2.5 md:pt-4 pb-3.5 border-b border-white/12 shrink-0 bg-black/25"
-              onTouchEnd={onHeaderTouchEnd}
-              onTouchStart={onHeaderTouchStart}
+            {/* Pure Translucent Holographic Glass Card */}
+            <section
+              aria-label={`${currentBody.planetName} — ${currentBody.label}`}
+              className="relative w-full max-h-[calc(100dvh-26dvh-6rem)] md:max-h-[calc(100dvh-24dvh-6.5rem)] flex flex-col rounded-2xl border border-white/25 bg-black/25 backdrop-blur-xl shadow-[0_24px_80px_rgba(0,0,0,0.72),0_0_40px_rgba(255,255,255,0.06),inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-1px_0_rgba(255,255,255,0.18)] overflow-hidden"
             >
+              {/* Razor-thin glowing top & bottom specular lines */}
               <div
                 aria-hidden="true"
-                className="md:hidden mx-auto mb-2.5 w-10 h-1 rounded-full bg-white/30"
+                className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent"
               />
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3 min-w-0">
-                  <span className="w-2 h-2 rounded-full bg-white shrink-0" />
-                  <div className="min-w-0">
-                    <div className="font-code-md text-[10px] uppercase tracking-[0.18em] text-neutral-400 truncate">
-                      {currentBody.index} · {currentBody.planetName} —{" "}
-                      {currentBody.tagline}
-                    </div>
-                    <div className="font-display text-base md:text-lg font-semibold text-white leading-tight truncate">
-                      {currentBody.label}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-16 bottom-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent"
+              />
+
+              {/* Header with Mobile Grab Handle + Single Solar Map button */}
+              <div
+                className="flex flex-col px-5 md:px-8 pt-2.5 md:pt-4 pb-3 border-b border-white/15 shrink-0 bg-white/[0.02]"
+                onTouchEnd={onHeaderTouchEnd}
+                onTouchStart={onHeaderTouchStart}
+              >
+                <div
+                  aria-hidden="true"
+                  className="md:hidden mx-auto mb-2.5 w-10 h-1 rounded-full bg-white/35"
+                />
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="w-2 h-2 rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.9)] shrink-0" />
+                    <div className="min-w-0">
+                      <div className="font-code-md text-[10px] uppercase tracking-[0.18em] text-neutral-300/90 truncate">
+                        {currentBody.index} · {currentBody.planetName} —{" "}
+                        {currentBody.tagline}
+                      </div>
+                      <div className="font-display text-base md:text-lg font-semibold text-white leading-tight truncate">
+                        {currentBody.label}
+                      </div>
                     </div>
                   </div>
-                </div>
 
+                  <button
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-white/25 bg-black/35 hover:bg-white hover:text-black font-code-md text-[10px] uppercase tracking-[0.14em] text-white transition-colors cursor-pointer shrink-0 backdrop-blur-md"
+                    onClick={closePanelToOverview}
+                    type="button"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <span>Solar Map</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Crystal-Clear Scrollable Content (scrollbar completely hidden) */}
+              <div
+                className="flex-1 overflow-y-auto overscroll-contain no-scrollbar px-5 md:px-8 py-6 bg-transparent"
+                ref={scrollBodyRef}
+              >
+                <motion.div
+                  key={activeChapter}
+                  animate={{ opacity: 1, y: 0 }}
+                  initial={{ opacity: 0, y: 12 }}
+                  transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  {renderPlanetContent(activeChapter)}
+                </motion.div>
+              </div>
+
+              {/* Prev / Next Planet Footer */}
+              <div className="flex items-center justify-between gap-3 px-5 md:px-8 py-3 border-t border-white/15 bg-white/[0.02] shrink-0 font-code-md text-[10px] uppercase tracking-[0.14em]">
                 <button
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/20 bg-black/60 hover:bg-white hover:text-black font-code-md text-[10px] uppercase tracking-[0.14em] text-white transition-colors cursor-pointer shrink-0"
-                  onClick={closePanelToOverview}
+                  className="inline-flex items-center gap-1.5 text-neutral-300 hover:text-white transition-colors cursor-pointer"
+                  onClick={() => stepChapter(-1)}
                   type="button"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
-                  <span>Solar Map</span>
+                  <span>{prevBody.planetName}</span>
+                  <span className="hidden sm:inline text-neutral-500">
+                    · {prevBody.shortLabel}
+                  </span>
+                </button>
+
+                <span className="text-neutral-400 tabular-nums">
+                  {currentBody.index} / 0{SOLAR_BODIES.length - 1}
+                </span>
+
+                <button
+                  className="inline-flex items-center gap-1.5 text-white hover:text-neutral-200 transition-colors cursor-pointer"
+                  onClick={() => stepChapter(1)}
+                  type="button"
+                >
+                  <span>{nextBody.planetName}</span>
+                  <span className="hidden sm:inline text-neutral-400">
+                    · {nextBody.shortLabel}
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
-            </div>
-
-            {/* Translucent Scrollable Body (scrollbar hidden) */}
-            <div
-              className="flex-1 overflow-y-auto overscroll-contain no-scrollbar px-5 md:px-8 py-6 bg-transparent"
-              ref={scrollBodyRef}
-            >
-              <motion.div
-                key={activeChapter}
-                animate={{ opacity: 1, y: 0 }}
-                initial={{ opacity: 0, y: 12 }}
-                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-              >
-                {renderPlanetContent(activeChapter)}
-              </motion.div>
-            </div>
-
-            {/* Prev / Next Planet Navigation Footer */}
-            <div className="flex items-center justify-between gap-3 px-5 md:px-8 py-3 border-t border-white/12 bg-black/25 shrink-0 font-code-md text-[10px] uppercase tracking-[0.14em]">
-              <button
-                className="inline-flex items-center gap-1.5 text-neutral-400 hover:text-white transition-colors cursor-pointer"
-                onClick={() => stepChapter(-1)}
-                type="button"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>{prevBody.planetName}</span>
-                <span className="hidden sm:inline text-neutral-600">
-                  · {prevBody.shortLabel}
-                </span>
-              </button>
-
-              <span className="text-neutral-500 tabular-nums">
-                {currentBody.index} / 0{SOLAR_BODIES.length - 1}
-              </span>
-
-              <button
-                className="inline-flex items-center gap-1.5 text-white hover:text-neutral-300 transition-colors cursor-pointer"
-                onClick={() => stepChapter(1)}
-                type="button"
-              >
-                <span>{nextBody.planetName}</span>
-                <span className="hidden sm:inline text-neutral-500">
-                  · {nextBody.shortLabel}
-                </span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </motion.section>
-
-          {/* Subtle glowing vertical 3D tether stem anchoring the floating panel directly to the planet below */}
-          <motion.div
-            animate={{ opacity: 1, scaleY: 1 }}
-            aria-hidden="true"
-            className="flex flex-col items-center shrink-0 origin-top"
-            exit={{ opacity: 0, scaleY: 0 }}
-            initial={{ opacity: 0, scaleY: 0 }}
-            transition={{ duration: 0.4, delay: 0.08 }}
-          >
-            <div className="w-px h-7 md:h-10 bg-gradient-to-b from-white/55 via-white/25 to-white/5" />
-            <div className="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_12px_rgba(255,255,255,0.9)]" />
+            </section>
           </motion.div>
         </div>
       )}

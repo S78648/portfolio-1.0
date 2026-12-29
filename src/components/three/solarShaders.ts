@@ -370,13 +370,14 @@ export const PLANET_FRAGMENT_SHADER = /* glsl */ `
 
     vec3 col = baseCol * (light + bump * diff * 0.09);
 
-    // Subtle warm city-light clusters on Earth's shadowed night side
+    // Subtle warm city-light clusters on Earth's shadowed night side (more detailed & luminous for low-orbit view)
     if (uKind > 2.5 && uKind < 3.5) {
-      float nightMask = smoothstep(0.08, -0.28, ndotl);
-      float isLand = smoothstep(0.04, 0.14, fbm5(p * 2.6 + vec3(fbm5(p * 1.9 + vec3(0.4, -0.9, 1.2))) * 0.45 + vec3(1.7, -0.6, 0.2)));
-      float cityDensity = smoothstep(0.42, 0.72, ridged(p * 16.0 + vec3(0.7, -1.1, 2.3)));
-      float notPolar = smoothstep(0.72, 0.45, abs(p.y));
-      col += vec3(1.0, 0.80, 0.48) * nightMask * isLand * cityDensity * notPolar * 0.65;
+      float nightMask = smoothstep(0.18, -0.18, ndotl);
+      float isLand = smoothstep(0.03, 0.13, fbm5(p * 2.6 + vec3(fbm5(p * 1.9 + vec3(0.4, -0.9, 1.2))) * 0.45 + vec3(1.7, -0.6, 0.2)));
+      float cityMacro = smoothstep(0.32, 0.66, ridged(p * 11.0 + vec3(0.7, -1.1, 2.3)));
+      float cityMicro = smoothstep(0.48, 0.82, snoise(p * 42.0) * 0.5 + 0.5);
+      float notPolar = smoothstep(0.74, 0.42, abs(p.y));
+      col += vec3(1.0, 0.82, 0.46) * nightMask * isLand * (cityMacro * 0.45 + cityMacro * cityMicro * 1.35) * notPolar;
     }
 
     // Specular ocean glint reflecting the Sun

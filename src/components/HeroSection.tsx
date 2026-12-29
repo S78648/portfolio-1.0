@@ -33,7 +33,7 @@ export function HeroSection() {
       {/* Primary Actions */}
       <div className="flex flex-wrap items-center gap-2.5">
         <a
-          className="px-5 py-2.5 rounded-full bg-white text-black font-code-md text-[11px] font-semibold uppercase tracking-wider hover:bg-neutral-200 transition-colors flex items-center gap-1.5"
+          className="px-5 py-2.5 rounded-full bg-white text-black font-code-md text-[11px] font-semibold uppercase tracking-wider hover:bg-neutral-200 transition-all flex items-center gap-1.5 shadow-[0_0_22px_rgba(255,255,255,0.35)]"
           href={PROFILE.resumePath}
           download={PROFILE.resumeFilename}
         >
