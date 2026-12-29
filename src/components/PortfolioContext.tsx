@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckCircle2 } from "lucide-react";
 import {
   createContext,
   useCallback,
@@ -90,7 +91,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     <PortfolioContext.Provider value={{ showToast, copyToClipboard }}>
       {/* Copy Feedback Tooltip Toast */}
       <div
-        className={`fixed bottom-6 right-6 z-50 pointer-events-none flex items-center gap-2 px-3.5 py-2 rounded bg-surface-container-high border border-primary/40 shadow-xl text-primary font-code-md text-code-md ${
+        className={`fixed bottom-16 right-6 z-[90] pointer-events-none flex items-center gap-2 px-4 py-2 rounded-full bg-white text-black shadow-2xl font-code-md text-xs font-semibold ${
           toastVisible
             ? "opacity-100 translate-y-0"
             : "opacity-0 translate-y-3"
@@ -99,7 +100,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
         role="status"
         aria-live="polite"
       >
-        <span className="material-symbols-outlined text-sm">check_circle</span>
+        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
         <span id="copy-toast-msg">{toastMsg}</span>
       </div>
       {children}

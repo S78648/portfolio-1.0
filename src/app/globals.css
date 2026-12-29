@@ -2,18 +2,37 @@
 @tailwind components;
 @tailwind utilities;
 
-.material-symbols-outlined {
-  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-  display: inline-block;
-  vertical-align: middle;
-  line-height: 1;
+:root {
+  color-scheme: dark;
 }
 
-.custom-grid-pattern {
-  background-size: 32px 32px;
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+html,
+body {
+  background-color: #000000;
+  color: #ffffff;
+  overflow: hidden;
+  height: 100%;
+}
+
+/* Pure black deep-space void with ultra-subtle neutral grey radial depth */
+.space-backdrop {
+  background: radial-gradient(
+      ellipse 70% 60% at 50% 50%,
+      rgba(255, 255, 255, 0.03) 0%,
+      rgba(0, 0, 0, 0) 65%
+    ),
+    #000000;
+}
+
+/* Editorial monochrome hairline divider */
+.hairline {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Subtle outline display text */
+.text-stroke-subtle {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.42);
 }
 
 /* Ping rings */
@@ -47,31 +66,6 @@
   animation: pulseDot 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
-/* Packet transmission along vertical and diagonal tracks */
-@keyframes packetFlowDown {
-  0% {
-    transform: translateY(-8px);
-    opacity: 0;
-  }
-  20% {
-    opacity: 1;
-  }
-  80% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(18px);
-    opacity: 0;
-  }
-}
-.packet-down-fast {
-  animation: packetFlowDown 1.8s infinite ease-in-out;
-}
-.packet-down-delayed {
-  animation: packetFlowDown 1.8s infinite ease-in-out 0.9s;
-}
-
-/* Subtle cursor blink */
 @keyframes cursorBlink {
   0%,
   100% {
@@ -85,32 +79,34 @@
   animation: cursorBlink 0.9s steps(2, start) infinite;
 }
 
-/* Subtle scanline effect on inspect terminals */
-.scanline-overlay {
-  position: relative;
+/* Kinetic marquee for tech stack chapter */
+@keyframes marqueeSlide {
+  from {
+    transform: translateX(0%);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
-.scanline-overlay::after {
-  content: " ";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
-  background-size: 100% 4px;
-  opacity: 0.35;
-  border-radius: inherit;
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeSlide 32s linear infinite;
+}
+.marquee-track:hover {
+  animation-play-state: paused;
 }
 
-/* Card Micro-interactions: lift, glow hover, and cursor spotlight */
-.interactive-card,
-.interactive-card-cyan {
+/* Subtle monochrome spotlight hover surface */
+.interactive-surface,
+.interactive-surface-cyan {
   position: relative;
   transition:
-    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.interactive-card::before,
-.interactive-card-cyan::before {
+.interactive-surface::before,
+.interactive-surface-cyan::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -118,39 +114,58 @@
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.25s ease;
-}
-.interactive-card::before {
   background: radial-gradient(
     420px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(78, 222, 163, 0.085),
-    transparent 60%
+    rgba(255, 255, 255, 0.045),
+    transparent 62%
   );
 }
-.interactive-card-cyan::before {
-  background: radial-gradient(
-    420px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(76, 215, 246, 0.095),
-    transparent 60%
-  );
-}
-.interactive-card:hover::before,
-.interactive-card-cyan:hover::before {
+.interactive-surface:hover::before,
+.interactive-surface-cyan:hover::before {
   opacity: 1;
 }
-.interactive-card:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    0 10px 25px -5px rgba(0, 0, 0, 0.5),
-    0 0 15px -3px rgba(78, 222, 163, 0.12);
-  border-color: rgba(78, 222, 163, 0.35);
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
-.interactive-card-cyan:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    0 10px 25px -5px rgba(0, 0, 0, 0.5),
-    0 0 15px -3px rgba(76, 215, 246, 0.12);
-  border-color: rgba(76, 215, 246, 0.4);
+/* Packet flow line animation for Mars architecture blueprints */
+@keyframes packetSlide {
+  0% {
+    left: -18%;
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+.packet-slide {
+  animation: packetSlide 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Monochrome scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: #050505;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.42);
 }
 
 /* Toast notification */
@@ -168,5 +183,8 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .marquee-track {
+    animation: none !important;
   }
 }

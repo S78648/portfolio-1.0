@@ -1,106 +1,82 @@
+"use client";
+
+import { Award, GraduationCap, Trophy } from "lucide-react";
+import { CERTIFICATIONS, CREDENTIALS } from "@/data/portfolio";
+
+const CRED_ICONS: Record<string, typeof GraduationCap> = {
+  school: GraduationCap,
+  workspace_premium: Award,
+  military_tech: Trophy,
+};
+
 export function CredentialsSection() {
   return (
     <section className="space-y-8" id="credentials">
-      <div className="flex items-center justify-between border-b border-outline-variant/20 pb-4">
-        <div>
-          <span className="font-label-sm text-label-sm text-primary uppercase tracking-wider">
-            {"// Education, Achievements & Certifications"}
-          </span>
-          <h2 className="text-headline-lg font-headline-lg text-on-surface">
-            Credentials &amp; Foundations
-          </h2>
+      <div className="space-y-2 border-b border-white/12 pb-6">
+        <div className="font-code-md text-[11px] uppercase tracking-[0.16em] text-neutral-400">
+          06 / Saturn · Education &amp; Certifications
         </div>
-        <span className="font-code-md text-code-md text-on-surface-variant hidden md:inline-block">
-          Verified from resume
-        </span>
+        <h2 className="font-display text-3xl md:text-4xl font-bold tracking-[-0.03em] text-white leading-tight">
+          Credentials &amp; Foundations
+        </h2>
       </div>
 
-      {/* Education & Core Achievements */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="p-6 rounded-lg bg-surface-container-low border border-outline-variant/30 space-y-3 interactive-card">
-          <span className="p-2.5 rounded bg-secondary/10 border border-secondary/20 text-secondary material-symbols-outlined inline-flex">
-            school
-          </span>
-          <h3 className="text-headline-sm font-headline-sm text-on-surface">
-            B.Tech — Computer Science
-          </h3>
-          <p className="text-body-sm font-body-sm text-on-surface-variant">
-            S.C.R.I.E.T, CCS University
-          </p>
-          <div className="font-code-md text-label-sm text-secondary pt-1">
-            2017 – 2021 · 7.2 CGPA
+      <div className="divide-y divide-white/12 border-b border-white/12">
+        {CREDENTIALS.map((cred) => {
+          const IconComp = CRED_ICONS[cred.icon] ?? Award;
+          return (
+          <div key={cred.title} className="py-6 space-y-2">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <IconComp className="w-4 h-4 text-white shrink-0" />
+                <h3 className="font-display text-xl font-semibold text-white">
+                  {cred.title}
+                </h3>
+              </div>
+              <span className="font-code-md text-[10px] text-neutral-500">
+                {cred.index}
+              </span>
+            </div>
+            <p className="text-sm text-neutral-300 leading-relaxed pl-8">
+              {cred.org}
+            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2 pl-8 font-code-md text-[11px] uppercase tracking-wider text-neutral-400">
+              <span>{cred.meta}</span>
+              {cred.href && (
+                <a
+                  className="text-white hover:underline"
+                  href={cred.href}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  {cred.hrefLabel}
+                </a>
+              )}
+            </div>
           </div>
-        </div>
-
-        <div className="p-6 rounded-lg bg-surface-container-low border border-outline-variant/30 space-y-3 interactive-card">
-          <span className="p-2.5 rounded bg-primary/10 border border-primary/20 text-primary material-symbols-outlined inline-flex">
-            workspace_premium
-          </span>
-          <h3 className="text-headline-sm font-headline-sm text-on-surface">
-            GATE 2022 Qualified
-          </h3>
-          <p className="text-body-sm font-body-sm text-on-surface-variant">
-            Graduate Aptitude Test in Engineering — Computer Science &amp;
-            Information Technology.
-          </p>
-          <div className="font-code-md text-label-sm text-primary pt-1">
-            DSA · DBMS · CS Fundamentals
-          </div>
-        </div>
-
-        <div className="p-6 rounded-lg bg-surface-container-low border border-outline-variant/30 space-y-3 interactive-card">
-          <span className="p-2.5 rounded bg-tertiary/10 border border-tertiary/20 text-tertiary material-symbols-outlined inline-flex">
-            military_tech
-          </span>
-          <h3 className="text-headline-sm font-headline-sm text-on-surface">
-            HackerRank Gold Badges
-          </h3>
-          <p className="text-body-sm font-body-sm text-on-surface-variant">
-            Earned Gold Badges in both Java and Problem Solving (Algorithms).
-          </p>
-          <div className="flex flex-wrap items-center justify-between gap-2 font-code-md text-label-sm pt-1">
-            <span className="text-tertiary">Java · Problem Solving</span>
-            <a
-              className="text-primary hover:text-primary-fixed hover:underline transition-colors"
-              href="https://www.hackerrank.com/profile/Sumit_Sirohi"
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              View Profile ↗
-            </a>
-          </div>
-        </div>
+          );
+        })}
       </div>
 
-      {/* Certifications */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="p-5 rounded-lg bg-surface-container-low border border-outline-variant/30 flex items-start gap-4 interactive-card">
-          <span className="p-2 rounded bg-primary/10 border border-primary/20 text-primary material-symbols-outlined shrink-0">
-            verified
-          </span>
-          <div className="space-y-1">
-            <h4 className="text-headline-sm font-headline-sm text-on-surface">
-              Certified Core Java
-            </h4>
-            <p className="text-body-sm font-body-sm text-on-surface-variant">
-              Internshala · 2021
-            </p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+        {CERTIFICATIONS.map((cert) => (
+          <div
+            key={cert.title}
+            className="p-4 border border-white/12 bg-[#0a0a0a] flex items-center justify-between gap-3"
+          >
+            <div>
+              <h4 className="font-display text-base font-semibold text-white">
+                {cert.title}
+              </h4>
+              <p className="font-code-md text-[11px] text-neutral-400">
+                {cert.meta}
+              </p>
+            </div>
+            <span className="font-code-md text-[10px] uppercase tracking-wider text-neutral-500">
+              CERT
+            </span>
           </div>
-        </div>
-
-        <div className="p-5 rounded-lg bg-surface-container-low border border-outline-variant/30 flex items-start gap-4 interactive-card">
-          <span className="p-2 rounded bg-secondary/10 border border-secondary/20 text-secondary material-symbols-outlined shrink-0">
-            verified
-          </span>
-          <div className="space-y-1">
-            <h4 className="text-headline-sm font-headline-sm text-on-surface">
-              Certified in SQL
-            </h4>
-            <p className="text-body-sm font-body-sm text-on-surface-variant">
-              University of Michigan · 2020
-            </p>
-          </div>
-        </div>
+        ))}
       </div>
     </section>
   );

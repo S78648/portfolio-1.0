@@ -1,12 +1,21 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { PortfolioProvider } from "@/components/PortfolioContext";
+import { SceneProvider } from "@/components/SceneContext";
+import { PROFILE, SITE_URL } from "@/data/portfolio";
 
 const inter = Inter({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700"],
   variable: "--font-inter",
+  display: "swap",
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-space-grotesk",
   display: "swap",
 });
 
@@ -16,9 +25,6 @@ const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
   display: "swap",
 });
-
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://portfolio-1-0.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -67,10 +73,10 @@ export const metadata: Metadata = {
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
-  name: "Sumit Sirohi",
+  name: PROFILE.name,
   jobTitle: "Backend Engineer & Technical Lead",
   url: SITE_URL,
-  email: "mailto:sirohisumit4@gmail.com",
+  email: `mailto:${PROFILE.email}`,
   address: {
     "@type": "PostalAddress",
     addressCountry: "IN",
@@ -79,11 +85,7 @@ const personJsonLd = {
     "@type": "CollegeOrUniversity",
     name: "S.C.R.I.E.T, CCS University",
   },
-  sameAs: [
-    "https://github.com/S78648",
-    "https://www.linkedin.com/in/sumit-sirohi-49458b14b/",
-    "https://www.hackerrank.com/profile/Sumit_Sirohi",
-  ],
+  sameAs: [PROFILE.github, PROFILE.linkedin, PROFILE.hackerrank],
   knowsAbout: [
     "Java",
     "Spring Boot",
@@ -112,22 +114,23 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      className={`dark scroll-smooth ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`dark ${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
       lang="en"
+      suppressHydrationWarning
     >
       <head>
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
-          rel="stylesheet"
-        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
       </head>
-      <body className="bg-background text-on-surface font-body-md antialiased selection:bg-primary selection:text-on-primary min-h-screen relative custom-grid-pattern">
-        <PortfolioProvider>{children}</PortfolioProvider>
+      <body
+        className="bg-black text-white font-body-md antialiased selection:bg-white selection:text-black min-h-screen relative"
+        suppressHydrationWarning
+      >
+        <PortfolioProvider>
+          <SceneProvider>{children}</SceneProvider>
+        </PortfolioProvider>
       </body>
     </html>
   );

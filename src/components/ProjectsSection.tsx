@@ -1,531 +1,248 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Plus } from "lucide-react";
 import { InspectionModal } from "@/components/InspectionModal";
+import {
+  FEATURED_PROJECTS,
+  OTHER_PROJECTS,
+  type ActiveModal,
+  type ProjectCategory,
+} from "@/data/portfolio";
 
-type ProjectCategory = "all" | "backend" | "fullstack-erp";
-type ActiveModal = "everise" | "chat" | null;
-
-const BASE_TAB_CLASS =
-  "px-3 py-1.5 rounded bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-all cursor-pointer";
+const FILTER_TABS: Array<{
+  id: ProjectCategory;
+  label: string;
+  domId: string;
+}> = [
+  { id: "all", label: "All (5)", domId: "btn-filter-all" },
+  { id: "backend", label: "Java & Backend (3)", domId: "btn-filter-backend" },
+  {
+    id: "fullstack-erp",
+    label: "Full-Stack AI & ERP (2)",
+    domId: "btn-filter-enterprise",
+  },
+];
 
 export function ProjectsSection() {
   const [filter, setFilter] = useState<ProjectCategory>("all");
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
+  const [expandedId, setExpandedId] = useState<string | null>(
+    "autonomous-catalogue"
+  );
 
   const showBackend = filter === "all" || filter === "backend";
-  const showFullStackErp = filter === "all" || filter === "fullstack-erp";
+  const visibleOthers = OTHER_PROJECTS.filter(
+    (p) => filter === "all" || p.category === filter
+  );
 
   return (
     <>
       <section className="space-y-8" id="projects">
-        <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-outline-variant/20 pb-4 gap-4">
-          <div>
-            <span className="font-label-sm text-label-sm text-primary uppercase tracking-wider">
-              {"// Worked & Active Projects"}
-            </span>
-            <h2 className="text-headline-lg font-headline-lg text-on-surface">
+        <div className="space-y-4 border-b border-white/12 pb-6">
+          <div className="space-y-2">
+            <div className="font-code-md text-[11px] uppercase tracking-[0.16em] text-neutral-400">
+              03 / Earth · Case Studies
+            </div>
+            <h2 className="font-display text-3xl md:text-4xl font-bold tracking-[-0.03em] text-white leading-tight">
               Projects &amp; Engineering Case Studies
             </h2>
           </div>
-          {/* Interactive Filter Tabs */}
-          <div className="flex flex-wrap items-center gap-2 font-label-sm text-label-sm">
-            <button
-              className={
-                filter === "all"
-                  ? "px-3 py-1.5 rounded bg-primary text-on-primary font-semibold transition-all cursor-pointer"
-                  : BASE_TAB_CLASS
-              }
-              id="btn-filter-all"
-              onClick={() => setFilter("all")}
-              type="button"
-            >
-              All (6)
-            </button>
-            <button
-              className={
-                filter === "backend"
-                  ? "px-3 py-1.5 rounded bg-secondary text-on-secondary font-semibold transition-all cursor-pointer"
-                  : BASE_TAB_CLASS
-              }
-              id="btn-filter-backend"
-              onClick={() => setFilter("backend")}
-              type="button"
-            >
-              Java &amp; Backend (4)
-            </button>
-            <button
-              className={
-                filter === "fullstack-erp"
-                  ? "px-3 py-1.5 rounded bg-tertiary text-on-tertiary font-semibold transition-all cursor-pointer"
-                  : BASE_TAB_CLASS
-              }
-              id="btn-filter-enterprise"
-              onClick={() => setFilter("fullstack-erp")}
-              type="button"
-            >
-              Full-Stack AI &amp; ERP (2)
-            </button>
+
+          <div className="flex flex-wrap items-center gap-1.5 font-code-md text-[10px] uppercase tracking-wider">
+            {FILTER_TABS.map((tab) => {
+              const isActive = filter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  className={`px-3.5 py-1.5 rounded-full border transition-colors cursor-pointer ${
+                    isActive
+                      ? "bg-white text-black border-white font-semibold"
+                      : "border-white/15 text-neutral-400 hover:text-white hover:border-white/40"
+                  }`}
+                  id={tab.domId}
+                  onClick={() => setFilter(tab.id)}
+                  type="button"
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Case Study 1: Everise Referral Portal */}
+        {/* Flagship Case Studies */}
         {showBackend && (
-          <div className="project-item p-6 md:p-8 rounded-lg bg-surface-container-low border border-primary/40 space-y-6 interactive-card relative">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/20 pb-3">
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="px-2.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/30 font-label-sm text-label-sm font-semibold">
-                  CLIENT / ORG PROJECT
-                </span>
-                <h3 className="text-headline-md font-headline-md text-on-surface">
-                  Everise Referral Portal
+          <div className="divide-y divide-white/12 border-b border-white/12">
+            {FEATURED_PROJECTS.map((project) => (
+              <article key={project.id} className="py-8 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5 font-code-md text-[10px] uppercase tracking-[0.16em]">
+                    <span className="text-neutral-500">{project.index}</span>
+                    <span className="text-neutral-300">{project.badge}</span>
+                  </div>
+                  <span className="font-code-md text-[10px] text-neutral-500">
+                    {project.metaRight}
+                  </span>
+                </div>
+
+                <h3 className="font-display text-2xl font-bold text-white tracking-tight">
+                  {project.title}
                 </h3>
-              </div>
-              <div className="flex items-center gap-3">
-                <button
-                  className="text-label-sm font-label-sm text-primary border border-primary/30 px-2.5 py-1 rounded bg-primary/10 hover:bg-primary/20 transition-all flex items-center gap-1 cursor-pointer"
-                  onClick={() => setActiveModal("everise")}
-                  type="button"
-                >
-                  <span className="material-symbols-outlined text-xs">
-                    zoom_in
-                  </span>
-                  View Pattern
-                </button>
-                <span className="text-code-md font-code-md text-on-surface-variant">
-                  Private Repository
-                </span>
-              </div>
-            </div>
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              <div className="lg:col-span-6 space-y-4">
-                <p className="text-body-md font-body-md text-on-surface-variant leading-relaxed">
-                  Enterprise job referral backend supporting dynamic search,
-                  filtering, sorting, and pagination across candidates,
-                  employees, and referral offers with activity auditing.
+
+                <p className="text-[15px] text-neutral-300 leading-relaxed">
+                  {project.description}
                 </p>
+
                 <div className="space-y-3">
-                  <div className="p-3.5 rounded bg-surface-container border border-outline-variant/20">
-                    <div className="text-label-sm font-label-sm text-primary uppercase font-semibold">
-                      Dynamic Querying &amp; Sorting
+                  {project.pillars.map((pillar) => (
+                    <div
+                      key={pillar.title}
+                      className="border-l border-white/20 pl-3.5 space-y-0.5 text-sm"
+                    >
+                      <div className="text-white font-medium">{pillar.title}</div>
+                      <p className="text-neutral-400 leading-relaxed">
+                        {pillar.body}
+                      </p>
                     </div>
-                    <p className="text-body-sm font-body-sm text-on-surface-variant mt-1">
-                      Built reusable JPA Specifications and Criteria API
-                      subqueries for multi-criteria filtering across candidates,
-                      employees, and referral offers, plus in-memory sorting for
-                      derived DTO fields.
-                    </p>
+                  ))}
+                </div>
+
+                {/* Clean Monochrome Flow Box */}
+                <div className="border border-white/12 bg-[#0a0a0a] p-4 space-y-2.5 font-code-md text-[11px]">
+                  <div className="flex items-center justify-between border-b border-white/10 pb-2 text-neutral-400 uppercase tracking-wider">
+                    <span>{project.flowTitle}</span>
+                    <span className="text-white">{project.flowProtocol}</span>
                   </div>
-                  <div className="p-3.5 rounded bg-surface-container border border-outline-variant/20">
-                    <div className="text-label-sm font-label-sm text-secondary uppercase font-semibold">
-                      Auditing, Auth &amp; Tooling
+                  {project.flowSteps.map((step, sIdx) => (
+                    <div key={step.label} className="space-y-2">
+                      <div
+                        className={`px-3 py-2 border flex flex-col sm:flex-row sm:items-center justify-between gap-1 ${
+                          step.highlight
+                            ? "border-white/40 bg-white/[0.06] text-white"
+                            : "border-white/10 text-neutral-300"
+                        }`}
+                      >
+                        <span>{step.label}</span>
+                        {step.tag && (
+                          <span className="text-neutral-400 text-[10px]">
+                            {step.tag}
+                          </span>
+                        )}
+                      </div>
+                      {sIdx < project.flowSteps.length - 1 && (
+                        <div className="text-center text-neutral-600">↓</div>
+                      )}
                     </div>
-                    <p className="text-body-sm font-body-sm text-on-surface-variant mt-1">
-                      Implemented Spring AOP-based user activity logging and
-                      auditing alongside JWT authentication, Swagger/OpenAPI API
-                      documentation, and Docker containerization.
-                    </p>
-                  </div>
+                  ))}
                 </div>
-                <div className="flex flex-wrap gap-2 pt-2">
-                  <span className="px-2 py-1 rounded bg-surface-container-high text-primary font-code-md text-label-sm">
-                    Spring Boot
-                  </span>
-                  <span className="px-2 py-1 rounded bg-surface-container-high text-secondary font-code-md text-label-sm">
-                    JPA Specifications
-                  </span>
-                  <span className="px-2 py-1 rounded bg-surface-container-high text-on-surface font-code-md text-label-sm">
-                    Spring AOP
-                  </span>
-                  <span className="px-2 py-1 rounded bg-surface-container-high text-tertiary font-code-md text-label-sm">
-                    PostgreSQL
-                  </span>
-                  <span className="px-2 py-1 rounded bg-surface-container-high text-on-surface font-code-md text-label-sm">
-                    Swagger / OpenAPI
-                  </span>
-                  <span className="px-2 py-1 rounded bg-surface-container-high text-on-surface font-code-md text-label-sm">
-                    Docker
-                  </span>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <div className="flex flex-wrap gap-2">
+                    {project.stack.map((tech) => (
+                      <span
+                        key={tech}
+                        className="px-2 py-0.5 border border-white/12 bg-[#0a0a0a] font-code-md text-[10px] uppercase tracking-wider text-neutral-300"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                  <button
+                    className="px-3.5 py-1.5 rounded-full border border-white/25 text-white hover:bg-white hover:text-black font-code-md text-[10px] uppercase tracking-wider transition-colors cursor-pointer"
+                    onClick={() => setActiveModal(project.id)}
+                    type="button"
+                  >
+                    View Pattern
+                  </button>
                 </div>
-              </div>
-              {/* Architecture Flow Diagram */}
-              <div className="lg:col-span-6 p-4 rounded bg-surface-container-lowest border border-outline-variant/30 space-y-3 font-code-md text-code-md">
-                <div className="text-label-sm font-label-sm text-on-surface-variant flex justify-between border-b border-outline-variant/20 pb-2">
-                  <span>REQUEST &amp; QUERY FLOW</span>
-                  <span className="text-primary flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-primary pulse-dot"></span>
-                    REST / JSON
-                  </span>
-                </div>
-                <div className="space-y-2">
-                  <div className="p-2.5 rounded bg-surface-container border border-outline-variant/20 flex items-center justify-between text-code-md hover:border-primary/40 transition-colors">
-                    <span className="text-on-surface">
-                      [Filter / Search / Pagination Request]
-                    </span>
-                    <span className="text-label-sm font-label-sm text-secondary">
-                      OpenAPI Spec
-                    </span>
-                  </div>
-                  <div className="text-center text-on-surface-variant text-xs flex justify-center items-center gap-1">
-                    <span className="text-primary">↓</span> JWT Authentication
-                  </div>
-                  <div className="p-2.5 rounded bg-surface-container border border-outline-variant/20 flex items-center justify-between text-code-md hover:border-primary/40 transition-colors">
-                    <span className="text-on-surface">
-                      Security Filter + AOP Audit Logger
-                    </span>
-                    <span className="text-label-sm font-label-sm text-primary">
-                      Activity Logged
-                    </span>
-                  </div>
-                  <div className="text-center text-on-surface-variant text-xs flex justify-center items-center gap-1">
-                    <span className="text-primary">↓</span> Dynamic Predicate
-                    Builder
-                  </div>
-                  <div className="p-2.5 rounded bg-surface-container-high border border-primary/30 space-y-1">
-                    <div className="text-primary font-semibold text-code-md">
-                      JPA Specifications + Criteria API Subqueries
-                    </div>
-                    <div className="text-label-sm font-label-sm text-on-surface-variant">
-                      Candidates · Employees · Referral Offers
-                    </div>
-                  </div>
-                  <div className="text-center text-on-surface-variant text-xs flex justify-center items-center gap-1">
-                    <span className="text-primary">↓</span> Indexed Projection
-                    &amp; Derived Sort
-                  </div>
-                  <div className="p-2.5 rounded bg-surface-container border border-outline-variant/20 flex items-center justify-between text-code-md hover:border-primary/40 transition-colors">
-                    <span className="text-tertiary">
-                      PostgreSQL Relational Schema
-                    </span>
-                    <span className="text-label-sm font-label-sm text-primary">
-                      DTO Response
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
+              </article>
+            ))}
           </div>
         )}
 
-        {/* Case Study 2: Bling Inc. — Real-Time Chat Module */}
-        {showBackend && (
-          <div className="project-item p-6 md:p-8 rounded-lg bg-surface-container-low border border-secondary/40 space-y-6 interactive-card-cyan relative">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/20 pb-3">
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="px-2.5 py-0.5 rounded bg-secondary/10 text-secondary border border-secondary/30 font-label-sm text-label-sm font-semibold">
-                  CLIENT VIA SARVAKAMIN
-                </span>
-                <h3 className="text-headline-md font-headline-md text-on-surface">
-                  Bling Inc. — Real-Time Chat Module
-                </h3>
-              </div>
-              <div className="flex items-center gap-3">
-                <button
-                  className="text-label-sm font-label-sm text-secondary border border-secondary/30 px-2.5 py-1 rounded bg-secondary/10 hover:bg-secondary/20 transition-all flex items-center gap-1 cursor-pointer"
-                  onClick={() => setActiveModal("chat")}
-                  type="button"
-                >
-                  <span className="material-symbols-outlined text-xs">
-                    zoom_in
-                  </span>
-                  View Pattern
-                </button>
-                <span className="text-code-md font-code-md text-on-surface-variant">
-                  Private Engagement
-                </span>
-              </div>
-            </div>
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              <div className="lg:col-span-6 space-y-4">
-                <p className="text-body-md font-body-md text-on-surface-variant leading-relaxed">
-                  Real-time messaging backend built for web and mobile clients
-                  as a client engagement for Bling Inc. through Sarvakamin
-                  Consultancy, using WebSocket, Socket.IO, and Redis Pub/Sub.
-                </p>
-                <div className="space-y-3">
-                  <div className="p-3.5 rounded bg-surface-container border border-outline-variant/20">
-                    <div className="text-label-sm font-label-sm text-secondary uppercase font-semibold">
-                      Real-Time Event Distribution
-                    </div>
-                    <p className="text-body-sm font-body-sm text-on-surface-variant mt-1">
-                      Developed real-time messaging APIs using Java, Spring
-                      Boot, WebSocket, and Socket.IO, paired with a Redis
-                      Pub/Sub layer for chat event distribution and live message
-                      delivery across clients.
-                    </p>
-                  </div>
-                  <div className="p-3.5 rounded bg-surface-container border border-outline-variant/20">
-                    <div className="text-label-sm font-label-sm text-primary uppercase font-semibold">
-                      Caching &amp; Deployment
-                    </div>
-                    <p className="text-body-sm font-body-sm text-on-surface-variant mt-1">
-                      Integrated cached recent-message retrieval with database
-                      fallback for reliable chat history reads, and configured
-                      Docker-based application deployment.
-                    </p>
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-2 pt-2">
-                  <span className="px-2 py-1 rounded bg-surface-container-high text-primary font-code-md text-label-sm">
-                    Java &amp; Spring Boot
-                  </span>
-                  <span className="px-2 py-1 rounded bg-surface-container-high text-secondary font-code-md text-label-sm">
-                    WebSocket
-                  </span>
-                  <span className="px-2 py-1 rounded bg-surface-container-high text-secondary font-code-md text-label-sm">
-                    Socket.IO
-                  </span>
-                  <span className="px-2 py-1 rounded bg-surface-container-high text-primary font-code-md text-label-sm">
-                    Redis Pub/Sub
-                  </span>
-                  <span className="px-2 py-1 rounded bg-surface-container-high text-tertiary font-code-md text-label-sm">
-                    Docker
-                  </span>
-                </div>
-              </div>
-              {/* Architecture Flow */}
-              <div className="lg:col-span-6 p-4 rounded bg-surface-container-lowest border border-outline-variant/30 space-y-3 font-code-md text-code-md">
-                <div className="text-label-sm font-label-sm text-on-surface-variant flex justify-between border-b border-outline-variant/20 pb-2">
-                  <span>MESSAGING FLOW</span>
-                  <span className="text-secondary flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-secondary pulse-dot"></span>
-                    WebSocket / Socket.IO
-                  </span>
-                </div>
-                <div className="space-y-2">
-                  <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="p-2 rounded bg-surface-container border border-secondary/30 text-center hover:border-secondary/60 transition-colors">
-                      <div className="text-secondary font-semibold">
-                        Web Client
-                      </div>
-                      <div className="text-on-surface-variant">
-                        Live Socket Session
-                      </div>
-                    </div>
-                    <div className="p-2 rounded bg-surface-container border border-secondary/30 text-center hover:border-secondary/60 transition-colors">
-                      <div className="text-secondary font-semibold">
-                        Mobile Client
-                      </div>
-                      <div className="text-on-surface-variant">
-                        Live Socket Session
-                      </div>
-                    </div>
-                  </div>
-                  <div className="text-center text-on-surface-variant text-xs">
-                    ↓ Publishes Chat Events ↓
-                  </div>
-                  <div className="p-3 rounded bg-surface-container-high border border-secondary/40 text-center hover:border-secondary transition-all">
-                    <div className="text-secondary font-semibold text-code-md">
-                      Redis Pub/Sub + Recent-Message Cache
-                    </div>
-                    <div className="text-label-sm font-label-sm text-on-surface-variant">
-                      Event Distribution • Fast History Reads
-                    </div>
-                  </div>
-                  <div className="text-center text-on-surface-variant text-xs">
-                    ↓ Persistence &amp; Cache-Miss Fallback ↓
-                  </div>
-                  <div className="p-2.5 rounded bg-surface-container border border-outline-variant/20 flex items-center justify-between text-code-md">
-                    <span className="text-tertiary">Primary Database</span>
-                    <span className="text-label-sm font-label-sm text-primary">
-                      Fallback Read Path
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
+        {/* Additional Projects Accordion */}
+        <div className="space-y-2">
+          <div className="font-code-md text-[10px] uppercase tracking-[0.16em] text-neutral-500">
+            Additional Systems &amp; Builds
           </div>
-        )}
+          <div className="divide-y divide-white/12 border-t border-b border-white/12">
+            {visibleOthers.map((project) => {
+              const isOpen = expandedId === project.id;
+              return (
+                <div key={project.id} className="py-4">
+                  <button
+                    aria-expanded={isOpen}
+                    className="w-full text-left flex items-center justify-between gap-3 cursor-pointer group"
+                    onClick={() => setExpandedId(isOpen ? null : project.id)}
+                    type="button"
+                  >
+                    <div className="flex items-baseline gap-3 min-w-0">
+                      <span className="font-code-md text-[11px] text-neutral-500 shrink-0">
+                        {project.index}
+                      </span>
+                      <h4 className="font-display text-lg font-semibold text-white group-hover:text-neutral-300 transition-colors truncate">
+                        {project.title}
+                      </h4>
+                    </div>
+                    <div className="flex items-center gap-3 shrink-0">
+                      <span className="hidden sm:inline font-code-md text-[9px] uppercase tracking-[0.16em] text-neutral-400">
+                        {project.badge}
+                      </span>
+                      <Plus
+                        className="w-4 h-4 text-neutral-400 transition-transform"
+                        style={{
+                          transform: isOpen ? "rotate(45deg)" : "rotate(0deg)",
+                        }}
+                      />
+                    </div>
+                  </button>
 
-        {/* Additional 4 Projects Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Project 3: Autonomous Catalogue (ACTIVE — Full-Stack AI) */}
-          {showFullStackErp && (
-            <div className="project-item p-6 rounded-lg bg-surface-container-low border border-primary/30 space-y-4 interactive-card">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-headline-sm font-headline-sm text-on-surface">
-                  Autonomous Catalogue
-                </h4>
-                <span className="text-label-sm font-label-sm text-primary bg-primary/10 px-2 py-0.5 rounded border border-primary/25 flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-primary pulse-dot"></span>
-                  ACTIVE · STRATISCA
-                </span>
-              </div>
-              <p className="text-body-md font-body-md text-on-surface-variant">
-                AI-powered product catalogue platform currently being built at
-                Stratisca to organize, enrich, and automate structured product
-                information management.
-              </p>
-              <div className="space-y-1.5 text-body-sm font-body-sm text-on-surface-variant">
-                <div>
-                  • <strong className="text-on-surface">Data Layer:</strong>{" "}
-                  Full-stack Next.js architecture with Prisma ORM and PostgreSQL
-                  for relational catalogue modeling and API integrations.
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        animate={{ opacity: 1, height: "auto" }}
+                        className="overflow-hidden"
+                        exit={{ opacity: 0, height: 0 }}
+                        initial={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.25 }}
+                      >
+                        <div className="pt-4 pl-7 space-y-3 text-sm text-neutral-300">
+                          <p className="leading-relaxed">
+                            {project.description}
+                          </p>
+                          <div className="space-y-1.5 text-neutral-400">
+                            {project.points.map((pt) => (
+                              <div key={pt.label}>
+                                <strong className="text-white font-medium">
+                                  {pt.label}:
+                                </strong>{" "}
+                                {pt.text}
+                              </div>
+                            ))}
+                          </div>
+                          <div className="flex flex-wrap gap-2 pt-1">
+                            {project.stack.map((tech) => (
+                              <span
+                                key={tech}
+                                className="px-2 py-0.5 border border-white/12 bg-[#0a0a0a] font-code-md text-[10px] uppercase tracking-wider text-neutral-300"
+                              >
+                                {tech}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
-                <div>
-                  • <strong className="text-on-surface">AI Workflows:</strong>{" "}
-                  Autonomous AI orchestration pipelines reducing manual
-                  catalogue processing and enrichment work.
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-1.5 pt-2">
-                <span className="px-2 py-0.5 rounded bg-surface-container-high text-primary font-code-md text-label-sm">
-                  Next.js
-                </span>
-                <span className="px-2 py-0.5 rounded bg-surface-container-high text-secondary font-code-md text-label-sm">
-                  Prisma ORM
-                </span>
-                <span className="px-2 py-0.5 rounded bg-surface-container-high text-tertiary font-code-md text-label-sm">
-                  PostgreSQL
-                </span>
-                <span className="px-2 py-0.5 rounded bg-surface-container-high text-secondary font-code-md text-label-sm">
-                  AI Workflows
-                </span>
-                <span className="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-code-md text-label-sm">
-                  REST APIs
-                </span>
-              </div>
-            </div>
-          )}
-
-          {/* Project 4: CalcFit Tracker (Personal Project — Java & Backend) */}
-          {showBackend && (
-            <div className="project-item p-6 rounded-lg bg-surface-container-low border border-outline-variant/30 space-y-4 interactive-card">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-headline-sm font-headline-sm text-on-surface">
-                  CalcFit Tracker
-                </h4>
-                <span className="text-label-sm font-label-sm text-secondary bg-secondary/10 px-2 py-0.5 rounded border border-secondary/20">
-                  PERSONAL PROJECT
-                </span>
-              </div>
-              <p className="text-body-md font-body-md text-on-surface-variant">
-                Spring Boot REST API backend for user profiles and personalized
-                nutrition-target calculations with normalized relational storage
-                and automated test coverage.
-              </p>
-              <div className="space-y-1.5 text-body-sm font-body-sm text-on-surface-variant">
-                <div>
-                  • <strong className="text-on-surface">Security &amp; DB:</strong>{" "}
-                  Spring Security with JWT access/refresh tokens, normalized
-                  PostgreSQL schema with composite keys, and Flyway migrations.
-                </div>
-                <div>
-                  • <strong className="text-on-surface">Quality &amp; Ops:</strong>{" "}
-                  Docker Compose setup, Swagger/OpenAPI documentation, and
-                  service tests using JUnit 5 and Mockito.
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-1.5 pt-2">
-                <span className="px-2 py-0.5 rounded bg-surface-container-high text-primary font-code-md text-label-sm">
-                  Spring Boot
-                </span>
-                <span className="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-code-md text-label-sm">
-                  JWT Refresh Tokens
-                </span>
-                <span className="px-2 py-0.5 rounded bg-surface-container-high text-tertiary font-code-md text-label-sm">
-                  PostgreSQL &amp; Flyway
-                </span>
-                <span className="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-code-md text-label-sm">
-                  JUnit 5 &amp; Mockito
-                </span>
-                <span className="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-code-md text-label-sm">
-                  Docker Compose
-                </span>
-              </div>
-            </div>
-          )}
-
-          {/* Project 5: Saral ERP — Sycorian Matrimonial Management System */}
-          {showFullStackErp && (
-            <div className="project-item p-6 rounded-lg bg-surface-container-low border border-outline-variant/30 space-y-4 interactive-card">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-headline-sm font-headline-sm text-on-surface">
-                  Saral ERP — Sycorian Matrimonial System
-                </h4>
-                <span className="text-label-sm font-label-sm text-tertiary bg-tertiary/10 px-2 py-0.5 rounded border border-tertiary/20">
-                  ENTERPRISE ERP
-                </span>
-              </div>
-              <p className="text-body-md font-body-md text-on-surface-variant">
-                Matrimonial management ERP module featuring preference-based
-                matchmaking, exclusion of previously shortlisted profiles,
-                role-based access control, and formatted PDF generation.
-              </p>
-              <div className="space-y-1.5 text-body-sm font-body-sm text-on-surface-variant">
-                <div>
-                  • <strong className="text-on-surface">Application:</strong>{" "}
-                  CRUD workflows with search, sorting, pagination, RBAC, and PDF
-                  export built on ASP.NET Web Forms and VB.NET.
-                </div>
-                <div>
-                  • <strong className="text-on-surface">Database:</strong>{" "}
-                  Created and modified Microsoft SQL Server stored procedures to
-                  support matchmaking and operational workflows.
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-1.5 pt-2">
-                <span className="px-2 py-0.5 rounded bg-surface-container-high text-secondary font-code-md text-label-sm">
-                  ASP.NET Web Forms
-                </span>
-                <span className="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-code-md text-label-sm">
-                  VB.NET
-                </span>
-                <span className="px-2 py-0.5 rounded bg-surface-container-high text-tertiary font-code-md text-label-sm">
-                  MS SQL Server
-                </span>
-                <span className="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-code-md text-label-sm">
-                  Stored Procedures
-                </span>
-              </div>
-            </div>
-          )}
-
-          {/* Project 6: SpringForge AI (PLANNED) */}
-          {showBackend && (
-            <div className="project-item p-6 rounded-lg bg-surface-container-low border border-outline-variant/30 space-y-4 relative overflow-hidden interactive-card">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-headline-sm font-headline-sm text-on-surface">
-                  SpringForge AI
-                </h4>
-                <span className="text-label-sm font-label-sm text-on-surface-variant bg-surface-container-high px-2 py-0.5 rounded border border-outline-variant/40">
-                  PLANNED · CONCEPT
-                </span>
-              </div>
-              <p className="text-body-md font-body-md text-on-surface-variant">
-                Planned CLI and API developer tool to scaffold clean Spring Boot
-                project structures — entities, DTOs, repositories, Flyway
-                migrations, and Docker configs — from declarative domain
-                schemas.
-              </p>
-              <div className="space-y-1.5 text-body-sm font-body-sm text-on-surface-variant">
-                <div>
-                  • <strong className="text-on-surface">Goal:</strong> Cut
-                  repetitive boilerplate when starting Spring Boot services
-                  while enforcing layered conventions.
-                </div>
-                <div>
-                  • <strong className="text-on-surface">Status:</strong> On the
-                  personal roadmap (not yet started or deployed).
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-1.5 pt-2">
-                <span className="px-2 py-0.5 rounded bg-surface-container-high text-primary font-code-md text-label-sm">
-                  Spring Boot
-                </span>
-                <span className="px-2 py-0.5 rounded bg-surface-container-high text-secondary font-code-md text-label-sm">
-                  Code Scaffolding
-                </span>
-                <span className="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-code-md text-label-sm">
-                  Flyway &amp; Docker
-                </span>
-              </div>
-            </div>
-          )}
+              );
+            })}
+          </div>
         </div>
       </section>
 
-      {/* Illustrative Pattern Modals */}
       <InspectionModal
         accent="primary"
         closeLabel="Close Pattern"
@@ -535,25 +252,17 @@ export function ProjectsSection() {
         onClose={() => setActiveModal(null)}
         title="Illustrative Pattern — Dynamic JPA Filtering"
       >
-        <div className="text-primary">
+        <div className="text-white">
           {"// Representative Specification pattern (not production code)"}
         </div>
-        <div>
-          Specification&lt;Referral&gt; spec = Specification
-        </div>
-        <div className="pl-4">
-          .where(hasStatus(filter.status()))
-        </div>
-        <div className="pl-4">
-          .and(createdAfter(filter.fromDate()))
-        </div>
-        <div className="pl-4">
-          .and(matchesCandidateQuery(filter.search()));
-        </div>
-        <div className="text-secondary pt-2">
+        <div>Specification&lt;Referral&gt; spec = Specification</div>
+        <div className="pl-4">.where(hasStatus(filter.status()))</div>
+        <div className="pl-4">.and(createdAfter(filter.fromDate()))</div>
+        <div className="pl-4">.and(matchesCandidateQuery(filter.search()));</div>
+        <div className="text-neutral-300 pt-2">
           {"// Paired with Spring AOP @Around advice for audit logging"}
         </div>
-        <div className="text-tertiary">
+        <div className="text-neutral-400">
           Indexed joins + derived DTO sorting keep query logic composable.
         </div>
       </InspectionModal>
@@ -567,7 +276,7 @@ export function ProjectsSection() {
         onClose={() => setActiveModal(null)}
         title="Illustrative Pattern — Redis Pub/Sub Chat Flow"
       >
-        <div className="text-secondary">
+        <div className="text-white">
           {"// Representative cross-node fanout flow (not production code)"}
         </div>
         <div>1. Client sends message over WebSocket / Socket.IO</div>
@@ -575,7 +284,7 @@ export function ProjectsSection() {
         <div>3. Service publishes event to Redis Pub/Sub room channel</div>
         <div>4. Subscribed server instances push update to active clients</div>
         <div>5. History reads hit Redis cache first, falling back to DB</div>
-        <div className="text-primary pt-2">
+        <div className="text-neutral-300 pt-2">
           Decouples live delivery from a single application instance.
         </div>
       </InspectionModal>
