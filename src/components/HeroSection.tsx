@@ -1,5 +1,6 @@
 "use client";
 
+import { Copy, Download } from "lucide-react";
 import { usePortfolio } from "@/components/PortfolioContext";
 import { useScene } from "@/components/SceneContext";
 import { PROFILE } from "@/data/portfolio";
@@ -36,7 +37,7 @@ export function HeroSection() {
           href={PROFILE.resumePath}
           download={PROFILE.resumeFilename}
         >
-          <span className="material-symbols-outlined text-sm">download</span>
+          <Download className="w-3.5 h-3.5" />
           <span>Download Resume.pdf</span>
         </a>
 
@@ -55,7 +56,7 @@ export function HeroSection() {
           }
           type="button"
         >
-          <span className="material-symbols-outlined text-sm">content_copy</span>
+          <Copy className="w-3.5 h-3.5" />
           <span>{PROFILE.email}</span>
         </button>
       </div>

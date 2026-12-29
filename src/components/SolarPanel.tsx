@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type TouchEvent as ReactTouchEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { SOLAR_BODIES, type CelestialId } from "@/data/portfolio";
 import { useScene } from "@/components/SceneContext";
 import { HeroSection } from "@/components/HeroSection";
@@ -51,6 +52,7 @@ export function SolarPanel() {
   } = useScene();
 
   const scrollBodyRef = useRef<HTMLDivElement>(null);
+  const swipeStartYRef = useRef<number | null>(null);
   const currentBody = SOLAR_BODIES[activeChapterIdx] ?? SOLAR_BODIES[0];
   const prevBody =
     SOLAR_BODIES[
@@ -75,10 +77,13 @@ export function SolarPanel() {
     }
   }, [openPlanetPanel]);
 
+  // Keyboard navigation: Esc closes, Arrows step, 0–7 jump directly to Sun–Neptune
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
       if (e.key === "Escape" && panelOpen) {
         closePanelToOverview();
       } else if (e.key === "ArrowRight") {
@@ -87,11 +92,26 @@ export function SolarPanel() {
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
         stepChapter(-1);
+      } else if (/^[0-7]$/.test(e.key)) {
+        const target = SOLAR_BODIES[Number(e.key)];
+        if (target) openPlanetPanel(target.id);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [panelOpen, closePanelToOverview, stepChapter]);
+  }, [panelOpen, closePanelToOverview, stepChapter, openPlanetPanel]);
+
+  const onHeaderTouchStart = (e: ReactTouchEvent<HTMLDivElement>) => {
+    swipeStartYRef.current = e.touches[0]?.clientY ?? null;
+  };
+  const onHeaderTouchEnd = (e: ReactTouchEvent<HTMLDivElement>) => {
+    if (swipeStartYRef.current === null) return;
+    const endY = e.changedTouches[0]?.clientY ?? swipeStartYRef.current;
+    if (endY - swipeStartYRef.current > 65) {
+      closePanelToOverview();
+    }
+    swipeStartYRef.current = null;
+  };
 
   return (
     <AnimatePresence>
@@ -105,34 +125,42 @@ export function SolarPanel() {
           initial={{ opacity: 0, x: 48 }}
           transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
         >
-          {/* Clean Monochrome Top Bar — Single Solar Map / Close Control */}
-          <div className="flex items-center justify-between gap-4 px-6 md:px-9 py-5 border-b border-white/12 shrink-0 bg-black/25">
-            <div className="flex items-center gap-3 min-w-0">
-              <span className="w-2.5 h-2.5 rounded-full bg-white shrink-0" />
-              <div className="min-w-0">
-                <div className="font-code-md text-[10px] uppercase tracking-[0.18em] text-neutral-400 truncate">
-                  {currentBody.index} · {currentBody.planetName} —{" "}
-                  {currentBody.tagline}
-                </div>
-                <div className="font-display text-lg font-semibold text-white leading-tight truncate mt-0.5">
-                  {currentBody.label}
+          {/* Header with Mobile Grab Handle + Swipe-Down to Close */}
+          <div
+            className="flex flex-col px-6 md:px-9 pt-2.5 md:pt-5 pb-4 md:pb-5 border-b border-white/12 shrink-0 bg-black/25"
+            onTouchEnd={onHeaderTouchEnd}
+            onTouchStart={onHeaderTouchStart}
+          >
+            <div
+              aria-hidden="true"
+              className="md:hidden mx-auto mb-3 w-10 h-1 rounded-full bg-white/30"
+            />
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="w-2.5 h-2.5 rounded-full bg-white shrink-0" />
+                <div className="min-w-0">
+                  <div className="font-code-md text-[10px] uppercase tracking-[0.18em] text-neutral-400 truncate">
+                    {currentBody.index} · {currentBody.planetName} —{" "}
+                    {currentBody.tagline}
+                  </div>
+                  <div className="font-display text-lg font-semibold text-white leading-tight truncate mt-0.5">
+                    {currentBody.label}
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <button
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-white/20 bg-neutral-950 hover:bg-white hover:text-black font-code-md text-[10px] uppercase tracking-[0.14em] text-white transition-colors cursor-pointer shrink-0"
-              onClick={closePanelToOverview}
-              type="button"
-            >
-              <span className="material-symbols-outlined text-sm">
-                arrow_back
-              </span>
-              <span>Solar Map</span>
-            </button>
+              <button
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-white/20 bg-neutral-950/80 hover:bg-white hover:text-black font-code-md text-[10px] uppercase tracking-[0.14em] text-white transition-colors cursor-pointer shrink-0"
+                onClick={closePanelToOverview}
+                type="button"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Solar Map</span>
+              </button>
+            </div>
           </div>
 
-          {/* Translucent Black Internal Content Scroller */}
+          {/* Translucent Black Internal Content Scroller (scrollbar hidden) */}
           <div
             className="flex-1 overflow-y-auto overscroll-contain no-scrollbar px-5 md:px-9 py-6 md:py-8 bg-transparent"
             ref={scrollBodyRef}
@@ -154,7 +182,7 @@ export function SolarPanel() {
               onClick={() => stepChapter(-1)}
               type="button"
             >
-              <span className="material-symbols-outlined text-sm">west</span>
+              <ArrowLeft className="w-3.5 h-3.5" />
               <span>{prevBody.planetName}</span>
               <span className="hidden sm:inline text-neutral-600">
                 · {prevBody.shortLabel}
@@ -174,7 +202,7 @@ export function SolarPanel() {
               <span className="hidden sm:inline text-neutral-500">
                 · {nextBody.shortLabel}
               </span>
-              <span className="material-symbols-outlined text-sm">east</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
         </motion.section>

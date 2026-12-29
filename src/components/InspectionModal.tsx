@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
+import { GitBranch, Network, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 
 interface InspectionModalProps {
@@ -23,6 +24,7 @@ export function InspectionModal({
   closeLabel = "Close Trace",
   children,
 }: InspectionModalProps) {
+  const IconComp = icon === "hub" ? Network : GitBranch;
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -58,9 +60,7 @@ export function InspectionModal({
           >
             <div className="flex justify-between items-center border-b border-white/12 pb-4">
               <div className="flex items-center gap-2.5">
-                <span className="material-symbols-outlined text-white">
-                  {icon}
-                </span>
+                <IconComp className="w-4 h-4 text-white" />
                 <h4
                   className="font-display text-lg font-semibold text-white"
                   id={`${id}-title`}
@@ -74,7 +74,7 @@ export function InspectionModal({
                 onClick={onClose}
                 type="button"
               >
-                ✕
+                <X className="w-4 h-4" />
               </button>
             </div>
             <div className="font-code-md text-xs bg-black p-5 border border-white/12 space-y-2 text-neutral-300">

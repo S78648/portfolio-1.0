@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckCircle2 } from "lucide-react";
 import {
   createContext,
   useCallback,
@@ -99,7 +100,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
         role="status"
         aria-live="polite"
       >
-        <span className="material-symbols-outlined text-sm">check_circle</span>
+        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
         <span id="copy-toast-msg">{toastMsg}</span>
       </div>
       {children}

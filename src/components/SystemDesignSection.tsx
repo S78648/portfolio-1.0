@@ -78,11 +78,16 @@ export function SystemDesignSection() {
             {current.pipeline.map((node) => (
               <div
                 key={node}
-                className="p-3 border border-white/12 bg-black text-neutral-200"
+                className="p-3 border border-white/12 bg-black/70 text-neutral-200"
               >
                 {node}
               </div>
             ))}
+          </div>
+
+          {/* Animated data packet flow line */}
+          <div aria-hidden="true" className="relative h-[2px] bg-white/10 overflow-hidden rounded-full">
+            <span className="absolute top-0 bottom-0 w-1/5 bg-gradient-to-r from-transparent via-white to-transparent packet-slide" />
           </div>
 
           <div className="p-3.5 border border-white/35 bg-white/[0.06] text-center text-white font-medium">

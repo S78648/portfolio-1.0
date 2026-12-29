@@ -160,10 +160,13 @@ export const CORONA_FRAGMENT_SHADER = /* glsl */ `
     float streamer = 0.85 + 0.15 * sin(ang * 14.0 + uTime * 0.25) * cos(ang * 9.0 - uTime * 0.18);
     float softCore = exp(-d * d * 5.2) * 0.85;
     float outer = pow(max(1.0 - d, 0.0), 3.6) * 0.42 * streamer;
+    // Subtle monochrome horizontal observatory lens streak
+    float streakX = exp(-abs(c.y) * 34.0) * pow(max(1.0 - abs(c.x) * 2.0, 0.0), 2.4) * 0.22;
     float alpha = (softCore + outer) * uIntensity;
 
     vec3 col = mix(vec3(0.95, 0.36, 0.08), vec3(1.0, 0.88, 0.65), clamp(1.0 - d * 1.25, 0.0, 1.0));
-    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.88));
+    col += vec3(1.0, 0.96, 0.90) * streakX;
+    gl_FragColor = vec4(col, clamp(alpha + streakX * uIntensity, 0.0, 0.92));
   }
 `;
 
@@ -366,6 +369,15 @@ export const PLANET_FRAGMENT_SHADER = /* glsl */ `
     }
 
     vec3 col = baseCol * (light + bump * diff * 0.09);
+
+    // Subtle warm city-light clusters on Earth's shadowed night side
+    if (uKind > 2.5 && uKind < 3.5) {
+      float nightMask = smoothstep(0.08, -0.28, ndotl);
+      float isLand = smoothstep(0.04, 0.14, fbm5(p * 2.6 + vec3(fbm5(p * 1.9 + vec3(0.4, -0.9, 1.2))) * 0.45 + vec3(1.7, -0.6, 0.2)));
+      float cityDensity = smoothstep(0.42, 0.72, ridged(p * 16.0 + vec3(0.7, -1.1, 2.3)));
+      float notPolar = smoothstep(0.72, 0.45, abs(p.y));
+      col += vec3(1.0, 0.80, 0.48) * nightMask * isLand * cityDensity * notPolar * 0.65;
+    }
 
     // Specular ocean glint reflecting the Sun
     if (specStrength > 0.01 && ndotl > 0.0) {

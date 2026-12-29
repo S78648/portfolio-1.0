@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import { Copy } from "lucide-react";
 import { PROFILE, SOLAR_BODIES } from "@/data/portfolio";
 import { useScene } from "@/components/SceneContext";
 import { usePortfolio } from "@/components/PortfolioContext";
@@ -77,9 +78,7 @@ export function SolarHud() {
                 title="Copy email"
                 type="button"
               >
-                <span className="material-symbols-outlined text-sm">
-                  content_copy
-                </span>
+                <Copy className="w-3.5 h-3.5" />
               </button>
             </div>
           </motion.div>

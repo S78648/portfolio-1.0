@@ -1,6 +1,13 @@
 "use client";
 
+import { Award, GraduationCap, Trophy } from "lucide-react";
 import { CERTIFICATIONS, CREDENTIALS } from "@/data/portfolio";
+
+const CRED_ICONS: Record<string, typeof GraduationCap> = {
+  school: GraduationCap,
+  workspace_premium: Award,
+  military_tech: Trophy,
+};
 
 export function CredentialsSection() {
   return (
@@ -15,13 +22,13 @@ export function CredentialsSection() {
       </div>
 
       <div className="divide-y divide-white/12 border-b border-white/12">
-        {CREDENTIALS.map((cred) => (
+        {CREDENTIALS.map((cred) => {
+          const IconComp = CRED_ICONS[cred.icon] ?? Award;
+          return (
           <div key={cred.title} className="py-6 space-y-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-xl text-white">
-                  {cred.icon}
-                </span>
+                <IconComp className="w-4 h-4 text-white shrink-0" />
                 <h3 className="font-display text-xl font-semibold text-white">
                   {cred.title}
                 </h3>
@@ -47,7 +54,8 @@ export function CredentialsSection() {
               )}
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { Plus } from "lucide-react";
 import { InspectionModal } from "@/components/InspectionModal";
 import {
   FEATURED_PROJECTS,
@@ -189,14 +190,12 @@ export function ProjectsSection() {
                       <span className="hidden sm:inline font-code-md text-[9px] uppercase tracking-[0.16em] text-neutral-400">
                         {project.badge}
                       </span>
-                      <span
-                        className="material-symbols-outlined text-lg text-neutral-400 transition-transform"
+                      <Plus
+                        className="w-4 h-4 text-neutral-400 transition-transform"
                         style={{
                           transform: isOpen ? "rotate(45deg)" : "rotate(0deg)",
                         }}
-                      >
-                        add
-                      </span>
+                      />
                     </div>
                   </button>
 

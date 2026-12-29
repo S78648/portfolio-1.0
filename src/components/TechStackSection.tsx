@@ -1,6 +1,23 @@
 "use client";
 
+import {
+  Cloud,
+  Code2,
+  Cpu,
+  Database,
+  Layers,
+  Wrench,
+} from "lucide-react";
 import { TECH_STACK_GROUPS } from "@/data/portfolio";
+
+const GROUP_ICONS: Record<string, typeof Code2> = {
+  code: Code2,
+  token: Layers,
+  memory: Cpu,
+  database: Database,
+  cloud_queue: Cloud,
+  build: Wrench,
+};
 
 export function TechStackSection() {
   return (
@@ -15,13 +32,13 @@ export function TechStackSection() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        {TECH_STACK_GROUPS.map((group) => (
+        {TECH_STACK_GROUPS.map((group) => {
+          const IconComp = GROUP_ICONS[group.icon] ?? Code2;
+          return (
           <div key={group.title} className="space-y-3">
             <div className="flex items-center justify-between border-b border-white/15 pb-2.5">
               <div className="flex items-center gap-2 font-code-md text-[11px] uppercase tracking-wider text-white">
-                <span className="material-symbols-outlined text-base text-neutral-400">
-                  {group.icon}
-                </span>
+                <IconComp className="w-4 h-4 text-neutral-400" />
                 <span>{group.title}</span>
               </div>
               <span className="font-code-md text-[10px] text-neutral-500">
@@ -43,7 +60,8 @@ export function TechStackSection() {
               ))}
             </ul>
           </div>
-        ))}
+          );
+        })}
       </div>
     </section>
   );

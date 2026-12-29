@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { SOLAR_BODIES, type CelestialId } from "@/data/portfolio";
 import { useScene } from "@/components/SceneContext";
@@ -55,6 +55,7 @@ interface MoonRuntime {
 export default function SolarSystemCanvas() {
   const containerRef = useRef<HTMLDivElement>(null);
   const labelRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [webglFailed, setWebglFailed] = useState(false);
   const { signalRef, openPlanetPanel, setHoveredBody } = useScene();
 
   useEffect(() => {
@@ -74,6 +75,7 @@ export default function SolarSystemCanvas() {
         powerPreference: "high-performance",
       });
     } catch {
+      setWebglFailed(true);
       return;
     }
 
@@ -1051,11 +1053,16 @@ export default function SolarSystemCanvas() {
     };
 
     let rafId = 0;
+    let tabHidden = false;
     let cometAngle = 0.55;
     let uranusAngle = 3.9;
     const clock = new THREE.Clock();
 
     const animate = () => {
+      if (tabHidden) {
+        rafId = 0;
+        return;
+      }
       rafId = window.requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.elapsedTime;
@@ -1290,10 +1297,25 @@ export default function SolarSystemCanvas() {
       renderer.render(scene, camera);
     };
 
+    const onVisibilityChange = () => {
+      tabHidden = document.hidden;
+      if (tabHidden) {
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else if (!rafId) {
+        clock.getDelta(); // reset delta spike after returning to tab
+        animate();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
     animate();
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      if (rafId) window.cancelAnimationFrame(rafId);
       renderer.domElement.removeEventListener("pointermove", onPointerMove);
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointerup", onPointerUp);
@@ -1311,6 +1333,16 @@ export default function SolarSystemCanvas() {
 
   return (
     <>
+      {webglFailed && (
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 z-0 flex items-center justify-center bg-black px-6 text-center"
+        >
+          <p className="font-code-md text-xs uppercase tracking-[0.16em] text-neutral-500">
+            WebGL unavailable — use the planet dock below to browse all sections.
+          </p>
+        </div>
+      )}
       <div
         aria-label="Interactive 3D solar system portfolio"
         className="fixed inset-0 z-0 overflow-hidden"

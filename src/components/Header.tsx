@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Download, Pause, Play } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
 import { useScene } from "@/components/SceneContext";
 
@@ -65,9 +66,11 @@ export function Header() {
             title={pauseOrbits ? "Resume planet orbits" : "Pause planet orbits"}
             type="button"
           >
-            <span className="material-symbols-outlined text-xs">
-              {pauseOrbits ? "play_arrow" : "pause"}
-            </span>
+            {pauseOrbits ? (
+              <Play className="w-3.5 h-3.5" />
+            ) : (
+              <Pause className="w-3.5 h-3.5" />
+            )}
             <span className="hidden sm:inline">
               {pauseOrbits ? "Resume" : "Orbits"}
             </span>
@@ -79,7 +82,7 @@ export function Header() {
             download={PROFILE.resumeFilename}
             aria-label="Download Sumit Sirohi resume"
           >
-            <span className="material-symbols-outlined text-sm">download</span>
+            <Download className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Resume.pdf</span>
             <span className="sm:hidden">CV</span>
           </a>

@@ -1,5 +1,6 @@
 "use client";
 
+import { BarChart3, Layers } from "lucide-react";
 import { PHILOSOPHY_ITEMS } from "@/data/portfolio";
 
 export function PhilosophySection() {
@@ -24,9 +25,11 @@ export function PhilosophySection() {
               <span className="font-code-md text-[11px] text-neutral-500">
                 {item.index}
               </span>
-              <span className="material-symbols-outlined text-lg text-white">
-                {item.icon}
-              </span>
+              {item.icon === "query_stats" ? (
+                <BarChart3 className="w-4 h-4 text-white" />
+              ) : (
+                <Layers className="w-4 h-4 text-white" />
+              )}
               <h3 className="font-display text-xl font-semibold text-white tracking-tight">
                 {item.title}
               </h3>
