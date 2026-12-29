@@ -2,18 +2,61 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background-color: #070a10;
+}
+
+body {
+  background-color: #070a10;
+  overflow-x: hidden;
+}
+
 .material-symbols-outlined {
-  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  font-variation-settings: 'FILL' 0, 'wght' 350, 'GRAD' 0, 'opsz' 24;
   display: inline-block;
   vertical-align: middle;
   line-height: 1;
 }
 
-.custom-grid-pattern {
-  background-size: 32px 32px;
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+/* Subtle architectural noise film grain (huyml.co / digitalpanda editorial tactility) */
+.film-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+
+/* Subtle vignette around WebGL viewport so foreground typography pops */
+.scene-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 82% 76% at 50% 48%,
+    rgba(7, 10, 16, 0.08) 0%,
+    rgba(7, 10, 16, 0.56) 72%,
+    rgba(7, 10, 16, 0.88) 100%
+  );
+}
+
+/* Editorial hairline divider */
+.hairline {
+  border-color: rgba(223, 226, 238, 0.11);
+}
+
+/* Subtle outline display text */
+.text-stroke-subtle {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(223, 226, 238, 0.34);
 }
 
 /* Ping rings */
@@ -47,31 +90,6 @@
   animation: pulseDot 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
-/* Packet transmission along vertical and diagonal tracks */
-@keyframes packetFlowDown {
-  0% {
-    transform: translateY(-8px);
-    opacity: 0;
-  }
-  20% {
-    opacity: 1;
-  }
-  80% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(18px);
-    opacity: 0;
-  }
-}
-.packet-down-fast {
-  animation: packetFlowDown 1.8s infinite ease-in-out;
-}
-.packet-down-delayed {
-  animation: packetFlowDown 1.8s infinite ease-in-out 0.9s;
-}
-
-/* Subtle cursor blink */
 @keyframes cursorBlink {
   0%,
   100% {
@@ -85,7 +103,96 @@
   animation: cursorBlink 0.9s steps(2, start) infinite;
 }
 
-/* Subtle scanline effect on inspect terminals */
+/* Kinetic marquee for tech stack chapter */
+@keyframes marqueeSlide {
+  from {
+    transform: translateX(0%);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeSlide 32s linear infinite;
+}
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Spotlight hover surface (used sparingly on interactive panels) */
+.interactive-surface {
+  position: relative;
+  transition:
+    border-color 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.interactive-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(
+    480px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(78, 222, 163, 0.08),
+    transparent 62%
+  );
+}
+.interactive-surface:hover::before {
+  opacity: 1;
+}
+
+.interactive-surface-cyan {
+  position: relative;
+  transition:
+    border-color 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.interactive-surface-cyan::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(
+    480px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(76, 215, 246, 0.09),
+    transparent 62%
+  );
+}
+.interactive-surface-cyan:hover::before {
+  opacity: 1;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #070a10;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(78, 222, 163, 0.28);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(78, 222, 163, 0.55);
+}
+
+/* Toast notification */
+#copy-toast {
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+
+/* Subtle scanline on terminal modal / contact dispatch */
 .scanline-overlay {
   position: relative;
 }
@@ -94,70 +201,10 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.22) 50%);
   background-size: 100% 4px;
-  opacity: 0.35;
+  opacity: 0.28;
   border-radius: inherit;
-}
-
-/* Card Micro-interactions: lift, glow hover, and cursor spotlight */
-.interactive-card,
-.interactive-card-cyan {
-  position: relative;
-  transition:
-    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.interactive-card::before,
-.interactive-card-cyan::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-.interactive-card::before {
-  background: radial-gradient(
-    420px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(78, 222, 163, 0.085),
-    transparent 60%
-  );
-}
-.interactive-card-cyan::before {
-  background: radial-gradient(
-    420px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(76, 215, 246, 0.095),
-    transparent 60%
-  );
-}
-.interactive-card:hover::before,
-.interactive-card-cyan:hover::before {
-  opacity: 1;
-}
-.interactive-card:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    0 10px 25px -5px rgba(0, 0, 0, 0.5),
-    0 0 15px -3px rgba(78, 222, 163, 0.12);
-  border-color: rgba(78, 222, 163, 0.35);
-}
-
-.interactive-card-cyan:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    0 10px 25px -5px rgba(0, 0, 0, 0.5),
-    0 0 15px -3px rgba(76, 215, 246, 0.12);
-  border-color: rgba(76, 215, 246, 0.4);
-}
-
-/* Toast notification */
-#copy-toast {
-  transition:
-    opacity 0.25s ease,
-    transform 0.25s ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -168,5 +215,8 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .marquee-track {
+    animation: none !important;
   }
 }

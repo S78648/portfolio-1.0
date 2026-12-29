@@ -79,6 +79,7 @@ const config: Config = {
         gutter: "1.5rem",
       },
       fontFamily: {
+        display: ["var(--font-space-grotesk)", "var(--font-inter)", "sans-serif"],
         "code-lg": ["var(--font-jetbrains-mono)", "monospace"],
         "body-sm": ["var(--font-inter)", "sans-serif"],
         "headline-lg": ["var(--font-inter)", "sans-serif"],

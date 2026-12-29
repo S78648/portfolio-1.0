@@ -1,239 +1,133 @@
+"use client";
+
+import { TECH_STACK_GROUPS } from "@/data/portfolio";
+import { useScene } from "@/components/SceneContext";
+
+const MARQUEE_ITEMS = [
+  "JAVA",
+  "SPRING BOOT",
+  "POSTGRESQL",
+  "REDIS PUB/SUB",
+  "WEBSOCKET",
+  "SOCKET.IO",
+  "NEXT.JS",
+  "PRISMA ORM",
+  "DOCKER",
+  "AWS S3",
+  "SQL SERVER",
+  "TYPESCRIPT",
+];
+
 export function TechStackSection() {
+  const { setSceneFocus } = useScene();
+
   return (
-    <section className="space-y-8" id="tech-stack">
-      <div className="border-b border-outline-variant/20 pb-4">
-        <span className="font-label-sm text-label-sm text-primary uppercase tracking-wider">
-          {"// Technical Skills"}
-        </span>
-        <h2 className="text-headline-lg font-headline-lg text-on-surface">
-          Technical Stack Matrix
-        </h2>
-      </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {/* Category 1: Languages */}
-        <div className="p-5 rounded-lg bg-surface-container-low border border-outline-variant/30 space-y-3 interactive-card">
-          <div className="flex items-center gap-2 text-primary font-code-md text-code-md border-b border-outline-variant/20 pb-2">
-            <span className="material-symbols-outlined text-sm">code</span>
-            <span>Programming Languages</span>
-          </div>
-          <ul className="space-y-2 text-body-sm font-body-sm text-on-surface-variant">
-            <li className="flex items-center justify-between">
-              <span className="text-on-surface">Java</span>
-              <span className="font-code-md text-label-sm text-primary">
-                Backend
-              </span>
-            </li>
-            <li className="flex items-center justify-between">
-              <span className="text-on-surface">SQL</span>
-              <span className="font-code-md text-label-sm text-primary">
-                PostgreSQL / T-SQL
-              </span>
-            </li>
-            <li className="flex items-center justify-between">
-              <span className="text-on-surface">TypeScript / JavaScript</span>
-              <span className="font-code-md text-label-sm text-on-surface-variant">
-                Full-Stack
-              </span>
-            </li>
-            <li className="flex items-center justify-between">
-              <span className="text-on-surface">VB.NET</span>
-              <span className="font-code-md text-label-sm text-tertiary">
-                Enterprise ERP
-              </span>
-            </li>
-          </ul>
-        </div>
-
-        {/* Category 2: Backend & Full-Stack */}
-        <div className="p-5 rounded-lg bg-surface-container-low border border-outline-variant/30 space-y-3 interactive-card">
-          <div className="flex items-center gap-2 text-primary font-code-md text-code-md border-b border-outline-variant/20 pb-2">
-            <span className="material-symbols-outlined text-sm">token</span>
-            <span>Backend &amp; Frameworks</span>
-          </div>
-          <ul className="space-y-2 text-body-sm font-body-sm text-on-surface-variant">
-            <li className="flex items-center justify-between">
-              <span className="text-on-surface">Spring Boot &amp; Spring MVC</span>
-              <span className="font-code-md text-label-sm text-primary">
-                REST APIs
-              </span>
-            </li>
-            <li className="flex items-center justify-between">
-              <span className="text-on-surface">Spring Security (JWT, RBAC)</span>
-              <span className="font-code-md text-label-sm text-primary">
-                Auth
-              </span>
-            </li>
-            <li className="flex items-center justify-between">
-              <span className="text-on-surface">Spring Data JPA &amp; Hibernate</span>
-              <span className="font-code-md text-label-sm text-primary">
-                ORM
-              </span>
-            </li>
-            <li className="flex items-center justify-between">
-              <span className="text-on-surface">Next.js &amp; Prisma ORM</span>
-              <span className="font-code-md text-label-sm text-secondary">
-                Full-Stack AI
-              </span>
-            </li>
-            <li className="flex items-center justify-between">
-              <span className="text-on-surface">ASP.NET Web Forms</span>
-              <span className="font-code-md text-label-sm text-tertiary">
-                ERP
-              </span>
-            </li>
-          </ul>
-        </div>
-
-        {/* Category 3: Core Java & CS */}
-        <div className="p-5 rounded-lg bg-surface-container-low border border-outline-variant/30 space-y-3 interactive-card">
-          <div className="flex items-center gap-2 text-secondary font-code-md text-code-md border-b border-outline-variant/20 pb-2">
-            <span className="material-symbols-outlined text-sm">memory</span>
-            <span>Core Java &amp; CS Fundamentals</span>
-          </div>
-          <ul className="space-y-2 text-body-sm font-body-sm text-on-surface-variant">
-            <li className="flex items-center justify-between">
-              <span className="text-on-surface">OOP &amp; SOLID Principles</span>
-              <span className="font-code-md text-label-sm text-secondary">
-                Design
-              </span>
-            </li>
-            <li className="flex items-center justify-between">
-              <span className="text-on-surface">IoC, DI &amp; Spring AOP</span>
-              <span className="font-code-md text-label-sm text-secondary">
-                Framework
-              </span>
-            </li>
-            <li className="flex items-center justify-between">
-              <span className="text-on-surface">
-                Collections, Reflection &amp; Serialization
-              </span>
-              <span className="font-code-md text-label-sm text-secondary">
-                Core Java
-              </span>
-            </li>
-            <li className="flex items-center justify-between">
-              <span className="text-on-surface">DSA &amp; DBMS</span>
-              <span className="font-code-md text-label-sm text-primary">
-                GATE Qualified
-              </span>
-            </li>
-          </ul>
-        </div>
-
-        {/* Category 4: Databases & Messaging */}
-        <div className="p-5 rounded-lg bg-surface-container-low border border-outline-variant/30 space-y-3 interactive-card">
-          <div className="flex items-center gap-2 text-tertiary font-code-md text-code-md border-b border-outline-variant/20 pb-2">
-            <span className="material-symbols-outlined text-sm">database</span>
-            <span>Databases &amp; Optimization</span>
-          </div>
-          <ul className="space-y-2 text-body-sm font-body-sm text-on-surface-variant">
-            <li className="flex items-center justify-between">
-              <span className="text-on-surface">PostgreSQL</span>
-              <span className="font-code-md text-label-sm text-tertiary">
-                Relational
-              </span>
-            </li>
-            <li className="flex items-center justify-between">
-              <span className="text-on-surface">Microsoft SQL Server</span>
-              <span className="font-code-md text-label-sm text-tertiary">
-                Stored Procs
-              </span>
-            </li>
-            <li className="flex items-center justify-between">
-              <span className="text-on-surface">
-                Redis (Pub/Sub &amp; Caching)
-              </span>
-              <span className="font-code-md text-label-sm text-secondary">
-                In-Memory
-              </span>
-            </li>
-            <li className="flex items-center justify-between">
-              <span className="text-on-surface">
-                Indexing &amp; Query Optimization
-              </span>
-              <span className="font-code-md text-label-sm text-primary">
-                Performance
-              </span>
-            </li>
-          </ul>
-        </div>
-
-        {/* Category 5: Real-Time, Cloud & DevOps */}
-        <div className="p-5 rounded-lg bg-surface-container-low border border-outline-variant/30 space-y-3 interactive-card">
-          <div className="flex items-center gap-2 text-secondary font-code-md text-code-md border-b border-outline-variant/20 pb-2">
-            <span className="material-symbols-outlined text-sm">
-              cloud_queue
+    <section className="relative py-24 md:py-36 overflow-hidden" id="tech-stack">
+      {/* Chapter Header */}
+      <div className="px-5 md:px-10 max-w-[1520px] mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 border-b hairline pb-8 mb-10 items-end">
+          <span
+            aria-hidden="true"
+            className="font-display text-[5.5rem] md:text-[8.5rem] font-bold leading-none text-white/[0.06] select-none lg:col-span-3"
+            data-chapter-num
+          >
+            05
+          </span>
+          <div className="lg:col-span-9 space-y-2" data-reveal>
+            <span className="font-code-md text-[11px] uppercase tracking-[0.16em] text-primary">
+              {"// Technical Skills"}
             </span>
-            <span>Real-Time, Cloud &amp; DevOps</span>
+            <h2 className="font-display font-bold tracking-[-0.035em] leading-[0.98] text-on-surface text-[clamp(2.2rem,5vw,4.4rem)]">
+              Technical Stack
+              <br />
+              <span className="text-on-surface-variant font-normal">
+                Matrix
+              </span>
+            </h2>
           </div>
-          <ul className="space-y-2 text-body-sm font-body-sm text-on-surface-variant">
-            <li className="flex items-center justify-between">
-              <span className="text-on-surface">
-                WebSocket &amp; Socket.IO
-              </span>
-              <span className="font-code-md text-label-sm text-secondary">
-                Real-Time
-              </span>
-            </li>
-            <li className="flex items-center justify-between">
-              <span className="text-on-surface">AWS (S3) &amp; Azure</span>
-              <span className="font-code-md text-label-sm text-tertiary">
-                Cloud
-              </span>
-            </li>
-            <li className="flex items-center justify-between">
-              <span className="text-on-surface">
-                Docker &amp; Docker Compose
-              </span>
-              <span className="font-code-md text-label-sm text-on-surface-variant">
-                Containers
-              </span>
-            </li>
-            <li className="flex items-center justify-between">
-              <span className="text-on-surface">
-                API Gateway &amp; CI/CD Concepts
-              </span>
-              <span className="font-code-md text-label-sm text-on-surface-variant">
-                Delivery
-              </span>
-            </li>
-          </ul>
         </div>
+      </div>
 
-        {/* Category 6: Testing & Tooling */}
-        <div className="p-5 rounded-lg bg-surface-container-low border border-outline-variant/30 space-y-3 interactive-card">
-          <div className="flex items-center gap-2 text-primary font-code-md text-code-md border-b border-outline-variant/20 pb-2">
-            <span className="material-symbols-outlined text-sm">build</span>
-            <span>Testing &amp; Tooling</span>
-          </div>
-          <ul className="space-y-2 text-body-sm font-body-sm text-on-surface-variant">
-            <li className="flex items-center justify-between">
-              <span className="text-on-surface">JUnit 5 &amp; Mockito</span>
-              <span className="font-code-md text-label-sm text-primary">
-                Testing
-              </span>
-            </li>
-            <li className="flex items-center justify-between">
-              <span className="text-on-surface">Swagger / OpenAPI</span>
-              <span className="font-code-md text-label-sm text-on-surface-variant">
-                API Docs
-              </span>
-            </li>
-            <li className="flex items-center justify-between">
-              <span className="text-on-surface">Flyway Migrations</span>
-              <span className="font-code-md text-label-sm text-primary">
-                Schema
-              </span>
-            </li>
-            <li className="flex items-center justify-between">
-              <span className="text-on-surface">
-                Git, Gradle, Code Reviews &amp; Agile
-              </span>
-              <span className="font-code-md text-label-sm text-on-surface-variant">
-                Workflow
-              </span>
-            </li>
-          </ul>
+      {/* Kinetic Typography Marquee Ribbon */}
+      <div
+        aria-hidden="true"
+        className="border-t border-b hairline py-5 mb-14 overflow-hidden select-none bg-white/[0.01]"
+      >
+        <div className="marquee-track gap-12 items-center">
+          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
+            <span
+              key={`${item}-${idx}`}
+              className={`font-display text-3xl md:text-5xl font-bold tracking-[-0.03em] whitespace-nowrap px-4 ${
+                idx % 3 === 0
+                  ? "text-on-surface"
+                  : idx % 3 === 1
+                    ? "text-stroke-subtle"
+                    : "text-primary/80"
+              }`}
+            >
+              {item}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Clean Typographic Ledger (Hairline Grid, Zero Heavy Card Boxes) */}
+      <div className="px-5 md:px-10 max-w-[1520px] mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-14">
+          {TECH_STACK_GROUPS.map((group, idx) => {
+            const accentHex =
+              group.accent === "secondary"
+                ? "#4cd7f6"
+                : group.accent === "tertiary"
+                  ? "#ffb95f"
+                  : "#4edea3";
+            const accentClass =
+              group.accent === "secondary"
+                ? "text-secondary"
+                : group.accent === "tertiary"
+                  ? "text-tertiary"
+                  : "text-primary";
+
+            return (
+              <div
+                key={group.title}
+                className="space-y-4 group"
+                data-reveal
+                onMouseEnter={() => setSceneFocus(idx, accentHex)}
+                onMouseLeave={() => setSceneFocus(-1, null)}
+              >
+                <div className="flex items-center justify-between border-b hairline pb-3">
+                  <div className={`flex items-center gap-2 font-code-md text-xs uppercase tracking-wider ${accentClass}`}>
+                    <span className="material-symbols-outlined text-base">
+                      {group.icon}
+                    </span>
+                    <span>{group.title}</span>
+                  </div>
+                  <span className="font-code-md text-[10px] text-on-surface-variant/60">
+                    {group.index}
+                  </span>
+                </div>
+
+                <ul className="divide-y hairline">
+                  {group.items.map((item) => (
+                    <li
+                      key={item.name}
+                      className="py-3 flex items-baseline justify-between gap-4 text-body-sm"
+                    >
+                      <span className="text-on-surface group-hover:text-white transition-colors">
+                        {item.name}
+                      </span>
+                      <span
+                        className={`font-code-md text-[11px] uppercase tracking-wider shrink-0 ${accentClass} opacity-80`}
+                      >
+                        {item.note}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

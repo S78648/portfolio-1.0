@@ -3,42 +3,109 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Lenis from "lenis";
+import { useScene } from "@/components/SceneContext";
+import type { SceneChapterId } from "@/data/portfolio";
 
 gsap.registerPlugin(ScrollTrigger);
 
+const CHAPTER_IDS: SceneChapterId[] = [
+  "hero",
+  "approach",
+  "experience",
+  "projects",
+  "system-design",
+  "tech-stack",
+  "credentials",
+  "contact",
+];
+
 export function MotionController() {
   const progressBarRef = useRef<HTMLDivElement>(null);
+  const { setActiveChapter } = useScene();
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    // Cursor-tracking spotlight coordinates for interactive cards
+    // Cursor spotlight coordinates on interactive surfaces
     const handlePointerMove = (e: PointerEvent) => {
       const target = e.target as HTMLElement | null;
-      const card = target?.closest<HTMLElement>(
-        ".interactive-card, .interactive-card-cyan"
+      const surface = target?.closest<HTMLElement>(
+        ".interactive-surface, .interactive-surface-cyan"
       );
-      if (!card) return;
+      if (!surface) return;
 
-      const rect = card.getBoundingClientRect();
-      card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-      card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+      const rect = surface.getBoundingClientRect();
+      surface.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+      surface.style.setProperty("--my", `${e.clientY - rect.top}px`);
     };
-
     document.addEventListener("pointermove", handlePointerMove, {
       passive: true,
     });
 
+    // Intersection observer updates active 3D WebGL chapter even under reduced motion
+    const sectionNodes = CHAPTER_IDS.map((id) =>
+      document.getElementById(id)
+    ).filter((el): el is HTMLElement => el !== null);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const best = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (best?.target.id) {
+          setActiveChapter(best.target.id as SceneChapterId);
+        }
+      },
+      {
+        rootMargin: "-25% 0px -45% 0px",
+        threshold: [0.05, 0.2, 0.45, 0.7],
+      }
+    );
+    sectionNodes.forEach((n) => observer.observe(n));
+
     if (prefersReducedMotion) {
       return () => {
+        observer.disconnect();
         document.removeEventListener("pointermove", handlePointerMove);
       };
     }
 
+    // Smooth scrolling via Lenis synced cleanly with GSAP ScrollTrigger
+    const lenis = new Lenis({
+      duration: 1.08,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      touchMultiplier: 1.4,
+    });
+
+    const onLenisScroll = () => ScrollTrigger.update();
+    lenis.on("scroll", onLenisScroll);
+
+    const tick = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+
+    // Smooth anchor navigation through Lenis
+    const handleAnchorClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      const anchor = target?.closest<HTMLAnchorElement>('a[href^="#"]');
+      if (!anchor) return;
+      const href = anchor.getAttribute("href");
+      if (!href || href === "#") return;
+      const dest = document.querySelector<HTMLElement>(href);
+      if (!dest) return;
+      e.preventDefault();
+      lenis.scrollTo(dest, { offset: -72, duration: 1.15 });
+    };
+    document.addEventListener("click", handleAnchorClick);
+
     const ctx = gsap.context(() => {
-      // Scroll progress indicator
+      // Top scroll progress bar
       if (progressBarRef.current) {
         gsap.to(progressBarRef.current, {
           scaleX: 1,
@@ -52,71 +119,55 @@ export function MotionController() {
         });
       }
 
-      // Hero staggered entrance
+      // Hero editorial staggered reveal
       gsap.from("[data-hero-reveal]", {
-        y: 22,
+        y: 34,
         opacity: 0,
-        duration: 0.65,
+        duration: 0.85,
         stagger: 0.08,
-        ease: "power3.out",
+        ease: "power4.out",
         clearProps: "transform,opacity",
       });
 
-      gsap.from("[data-hero-card]", {
-        x: 24,
-        opacity: 0,
-        duration: 0.75,
-        delay: 0.15,
-        ease: "power3.out",
-        clearProps: "transform,opacity",
+      // Scroll-scrubbed subtle parallax drift on editorial chapter markers
+      gsap.utils.toArray<HTMLElement>("[data-chapter-num]").forEach((el) => {
+        gsap.fromTo(
+          el,
+          { y: 28, opacity: 0.12 },
+          {
+            y: -22,
+            opacity: 0.34,
+            ease: "none",
+            scrollTrigger: {
+              trigger: el.closest("section") ?? el,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.6,
+            },
+          }
+        );
       });
 
-      // Scroll-triggered reveals for sections below the hero
-      const sections = gsap.utils.toArray<HTMLElement>(
-        "main > section:not(#hero)"
-      );
-      sections.forEach((section) => {
-        const heading = section.firstElementChild;
-        if (heading) {
-          gsap.from(heading, {
-            y: 20,
+      // Chapter reveals
+      gsap.utils
+        .toArray<HTMLElement>("main > section:not(#hero) [data-reveal]")
+        .forEach((node) => {
+          gsap.from(node, {
+            y: 30,
             opacity: 0,
-            duration: 0.55,
-            ease: "power2.out",
+            duration: 0.72,
+            ease: "power3.out",
             clearProps: "transform,opacity",
             scrollTrigger: {
-              trigger: section,
+              trigger: node,
               start: "top 88%",
               once: true,
             },
           });
-        }
-
-        // Skip conditional filterable project cards so filter tab switches stay crisp
-        if (section.id === "projects") return;
-
-        const cards = section.querySelectorAll(
-          ".interactive-card, .interactive-card-cyan"
-        );
-        if (cards.length > 0) {
-          gsap.from(cards, {
-            y: 24,
-            opacity: 0,
-            duration: 0.55,
-            stagger: 0.07,
-            ease: "power2.out",
-            clearProps: "transform,opacity",
-            scrollTrigger: {
-              trigger: section,
-              start: "top 82%",
-              once: true,
-            },
-          });
-        }
-      });
+        });
     });
 
-    // Subtle magnetic hover effect on primary CTAs
+    // Subtle magnetic hover physics on primary actions
     const magneticNodes = Array.from(
       document.querySelectorAll<HTMLElement>("[data-magnetic='true']")
     );
@@ -125,26 +176,19 @@ export function MotionController() {
     magneticNodes.forEach((node) => {
       const onMove = (e: MouseEvent) => {
         const rect = node.getBoundingClientRect();
-        const x = (e.clientX - rect.left - rect.width / 2) * 0.18;
-        const y = (e.clientY - rect.top - rect.height / 2) * 0.18;
-        gsap.to(node, {
-          x,
-          y,
-          duration: 0.25,
-          ease: "power2.out",
-        });
+        const x = (e.clientX - rect.left - rect.width / 2) * 0.2;
+        const y = (e.clientY - rect.top - rect.height / 2) * 0.2;
+        gsap.to(node, { x, y, duration: 0.25, ease: "power2.out" });
       };
-
       const onLeave = () => {
         gsap.to(node, {
           x: 0,
           y: 0,
-          duration: 0.45,
+          duration: 0.5,
           ease: "elastic.out(1, 0.4)",
           clearProps: "transform",
         });
       };
-
       node.addEventListener("mousemove", onMove);
       node.addEventListener("mouseleave", onLeave);
       cleanupMagnetic.push(() => {
@@ -154,11 +198,16 @@ export function MotionController() {
     });
 
     return () => {
+      observer.disconnect();
       document.removeEventListener("pointermove", handlePointerMove);
+      document.removeEventListener("click", handleAnchorClick);
       cleanupMagnetic.forEach((fn) => fn());
+      gsap.ticker.remove(tick);
+      lenis.off("scroll", onLenisScroll);
+      lenis.destroy();
       ctx.revert();
     };
-  }, []);
+  }, [setActiveChapter]);
 
   return (
     <div

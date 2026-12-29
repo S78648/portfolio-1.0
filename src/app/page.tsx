@@ -1,5 +1,6 @@
-import { AmbientScene } from "@/components/AmbientScene";
+import { SceneHost } from "@/components/three/SceneHost";
 import { MotionController } from "@/components/MotionController";
+import { CustomCursor } from "@/components/CustomCursor";
 import { Header } from "@/components/Header";
 import { HeroSection } from "@/components/HeroSection";
 import { PhilosophySection } from "@/components/PhilosophySection";
@@ -14,10 +15,13 @@ import { Footer } from "@/components/Footer";
 export default function HomePage() {
   return (
     <>
-      <AmbientScene />
+      <SceneHost />
+      <div aria-hidden="true" className="scene-vignette" />
+      <div aria-hidden="true" className="film-grain" />
+      <CustomCursor />
       <MotionController />
       <Header />
-      <main className="relative z-10 max-w-[1360px] mx-auto px-4 md:px-space-xl space-y-24 py-12">
+      <main className="relative z-10 w-full">
         <HeroSection />
         <PhilosophySection />
         <ExperienceSection />

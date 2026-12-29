@@ -1,176 +1,175 @@
+"use client";
+
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { SYSTEM_PATTERNS } from "@/data/portfolio";
+import { useScene } from "@/components/SceneContext";
+
+const ACCENT_HEX = {
+  primary: "#4edea3",
+  secondary: "#4cd7f6",
+  tertiary: "#ffb95f",
+} as const;
+
 export function SystemDesignSection() {
+  const [activeIdx, setActiveIdx] = useState(0);
+  const { setSceneFocus, triggerImpulse } = useScene();
+
+  const current = SYSTEM_PATTERNS[activeIdx];
+  const currentHex = ACCENT_HEX[current.accent];
+
   return (
-    <section className="space-y-8" id="system-design">
-      <div className="flex items-center justify-between border-b border-outline-variant/20 pb-4">
-        <div>
-          <span className="font-label-sm text-label-sm text-primary uppercase tracking-wider">
-            {"// Reference Architecture Blueprints"}
-          </span>
-          <h2 className="text-headline-lg font-headline-lg text-on-surface">
-            System Design Patterns
-          </h2>
-        </div>
-        <span className="font-code-md text-code-md text-on-surface-variant hidden md:inline-block">
-          Conceptual blueprints (non-benchmark)
+    <section
+      className="relative px-5 md:px-10 max-w-[1520px] mx-auto py-24 md:py-36"
+      id="system-design"
+    >
+      {/* Chapter Header */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 border-b hairline pb-8 mb-12 items-end">
+        <span
+          aria-hidden="true"
+          className="font-display text-[5.5rem] md:text-[8.5rem] font-bold leading-none text-white/[0.06] select-none lg:col-span-3"
+          data-chapter-num
+        >
+          04
         </span>
+        <div className="lg:col-span-9 flex flex-col md:flex-row md:items-end justify-between gap-4" data-reveal>
+          <div className="space-y-2">
+            <span className="font-code-md text-[11px] uppercase tracking-[0.16em] text-primary">
+              {"// Reference Architecture Blueprints"}
+            </span>
+            <h2 className="font-display font-bold tracking-[-0.035em] leading-[0.98] text-on-surface text-[clamp(2.2rem,5vw,4.4rem)]">
+              System Design
+              <br />
+              <span className="text-on-surface-variant font-normal">
+                Patterns
+              </span>
+            </h2>
+          </div>
+          <span className="font-code-md text-[11px] uppercase tracking-wider text-on-surface-variant">
+            Conceptual blueprints (non-benchmark)
+          </span>
+        </div>
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Pattern 1: Real-Time Chat */}
-        <div className="p-6 rounded-lg bg-surface-container-low border border-outline-variant/30 space-y-4 interactive-card">
-          <div className="flex items-center justify-between border-b border-outline-variant/20 pb-3 gap-2">
-            <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-secondary text-lg">
-                chat
-              </span>
-              <h3 className="text-headline-sm font-headline-sm text-on-surface">
-                Real-Time Chat Fanout
-              </h3>
-            </div>
-            <span className="font-code-md text-label-sm text-secondary">
-              WebSocket + Redis Pub/Sub
-            </span>
-          </div>
-          <p className="text-body-sm font-body-sm text-on-surface-variant">
-            Scaling WebSocket/Socket.IO messaging across multiple backend
-            instances by publishing chat events through Redis Pub/Sub and
-            serving recent history from cache with database fallback.
-          </p>
-          <div className="p-3.5 rounded bg-surface-container-lowest border border-outline-variant/20 font-code-md text-label-sm space-y-2 text-on-surface-variant">
-            <div className="flex flex-wrap items-center justify-between gap-1 text-on-surface">
-              <span>[Clients]</span> → <span>[Load Balancer]</span> →{" "}
-              <span>[App Instances]</span>
-            </div>
-            <div className="p-2 rounded bg-surface-container border border-secondary/20 text-center text-secondary">
-              ↑↓ Redis Pub/Sub Channel · Recent-Message Cache
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
-              <span className="text-primary">Read Path: Cache-First</span>
-              <span className="text-tertiary">Fallback: SQL Database</span>
-            </div>
-          </div>
-          <div className="text-label-sm font-label-sm text-on-surface-variant flex justify-between pt-1">
-            <span>Pattern: Pub/Sub Fanout</span>
-            <span className="text-primary">Stateless Edge Nodes</span>
-          </div>
+
+      {/* Interactive Split: Selector Ledger + Live Blueprint Focus */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        {/* Left Pattern Selector */}
+        <div className="lg:col-span-5 divide-y hairline border-t border-b hairline" data-reveal>
+          {SYSTEM_PATTERNS.map((pattern, idx) => {
+            const isSelected = idx === activeIdx;
+            const hex = ACCENT_HEX[pattern.accent];
+            return (
+              <button
+                key={pattern.id}
+                className={`w-full text-left py-6 px-3 flex items-start justify-between gap-4 transition-colors cursor-pointer group ${
+                  isSelected ? "bg-white/[0.04]" : "hover:bg-white/[0.02]"
+                }`}
+                data-cursor="INSPECT"
+                onClick={() => {
+                  setActiveIdx(idx);
+                  setSceneFocus(idx, hex);
+                  triggerImpulse(hex);
+                }}
+                onMouseEnter={() => setSceneFocus(idx, hex)}
+                onMouseLeave={() => setSceneFocus(activeIdx, currentHex)}
+                type="button"
+              >
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-3 font-code-md text-[11px] uppercase tracking-wider">
+                    <span style={{ color: isSelected ? hex : "#86948a" }}>
+                      {pattern.index}
+                    </span>
+                    <span className="text-on-surface-variant">
+                      {pattern.tag}
+                    </span>
+                  </div>
+                  <h3
+                    className={`font-display text-xl md:text-2xl font-semibold tracking-[-0.02em] transition-colors ${
+                      isSelected
+                        ? "text-on-surface"
+                        : "text-on-surface-variant group-hover:text-on-surface"
+                    }`}
+                  >
+                    {pattern.title}
+                  </h3>
+                </div>
+                <span
+                  className="material-symbols-outlined text-xl pt-1 transition-colors"
+                  style={{ color: isSelected ? hex : "rgba(223,226,238,0.3)" }}
+                >
+                  {pattern.icon}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Pattern 2: Autonomous AI Catalogue Pipeline */}
-        <div className="p-6 rounded-lg bg-surface-container-low border border-outline-variant/30 space-y-4 interactive-card">
-          <div className="flex items-center justify-between border-b border-outline-variant/20 pb-3 gap-2">
-            <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-primary text-lg">
-                auto_awesome
+        {/* Right Active Blueprint Display */}
+        <motion.div
+          key={current.id}
+          animate={{ opacity: 1, y: 0 }}
+          className="lg:col-span-7 border hairline bg-[#0a0f18]/75 backdrop-blur-md p-7 md:p-10 space-y-8"
+          initial={{ opacity: 0, y: 14 }}
+          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b hairline pb-4">
+            <div className="flex items-center gap-2.5">
+              <span
+                className="material-symbols-outlined text-2xl"
+                style={{ color: currentHex }}
+              >
+                {current.icon}
               </span>
-              <h3 className="text-headline-sm font-headline-sm text-on-surface">
-                AI Catalogue Processing Flow
+              <h3 className="font-display text-2xl md:text-3xl font-bold text-on-surface tracking-[-0.02em]">
+                {current.title}
               </h3>
             </div>
-            <span className="font-code-md text-label-sm text-primary">
-              Next.js + Prisma + AI
+            <span
+              className="font-code-md text-[11px] uppercase tracking-wider"
+              style={{ color: currentHex }}
+            >
+              {current.tag}
             </span>
           </div>
-          <p className="text-body-sm font-body-sm text-on-surface-variant">
-            Reference workflow for ingesting unstructured product inputs,
-            running AI-assisted extraction and enrichment steps, validating
-            structured records, and persisting them to PostgreSQL.
-          </p>
-          <div className="p-3.5 rounded bg-surface-container-lowest border border-outline-variant/20 font-code-md text-label-sm space-y-2 text-on-surface-variant">
-            <div className="flex flex-wrap items-center justify-between gap-1 text-on-surface">
-              <span>[Raw Product Data]</span> →{" "}
-              <span>[AI Orchestration]</span> →{" "}
-              <span>[Schema Validation]</span>
-            </div>
-            <div className="p-2 rounded bg-surface-container border border-primary/20 text-center text-primary">
-              Normalization · Enrichment · Human-Review Queue
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
-              <span className="text-secondary">ORM: Prisma Type-Safe Layer</span>
-              <span className="text-tertiary">Store: PostgreSQL</span>
-            </div>
-          </div>
-          <div className="text-label-sm font-label-sm text-on-surface-variant flex justify-between pt-1">
-            <span>Pattern: Orchestrated Workflow</span>
-            <span className="text-primary">Structured Output</span>
-          </div>
-        </div>
 
-        {/* Pattern 3: Bulk Import & Object Storage */}
-        <div className="p-6 rounded-lg bg-surface-container-low border border-outline-variant/30 space-y-4 interactive-card">
-          <div className="flex items-center justify-between border-b border-outline-variant/20 pb-3 gap-2">
-            <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-tertiary text-lg">
-                upload_file
-              </span>
-              <h3 className="text-headline-sm font-headline-sm text-on-surface">
-                Bulk Excel Import &amp; S3 Storage
-              </h3>
-            </div>
-            <span className="font-code-md text-label-sm text-tertiary">
-              Validation &amp; Persistence
-            </span>
-          </div>
-          <p className="text-body-sm font-body-sm text-on-surface-variant">
-            Decoupling file storage from application servers using AWS S3,
-            coupled with staged parsing, row-level validation, data
-            transformation, and bulk database persistence.
+          <p className="text-body-lg text-on-surface-variant leading-relaxed">
+            {current.description}
           </p>
-          <div className="p-3.5 rounded bg-surface-container-lowest border border-outline-variant/20 font-code-md text-label-sm space-y-2 text-on-surface-variant">
-            <div className="flex flex-wrap items-center justify-between gap-1 text-on-surface">
-              <span>[Upload]</span> → <span>[AWS S3]</span> →{" "}
-              <span>[Parse &amp; Validate]</span>
-            </div>
-            <div className="p-2 rounded bg-surface-container border border-tertiary/20 text-center text-tertiary">
-              Transform Records · Flag Invalid Rows · Batch Persist
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
-              <span className="text-primary">Storage: Stateless App Server</span>
-              <span className="text-secondary">Target: PostgreSQL</span>
-            </div>
-          </div>
-          <div className="text-label-sm font-label-sm text-on-surface-variant flex justify-between pt-1">
-            <span>Pattern: ETL Pipeline</span>
-            <span className="text-primary">Row-Level Validation</span>
-          </div>
-        </div>
 
-        {/* Pattern 4: Secure Stateless REST API */}
-        <div className="p-6 rounded-lg bg-surface-container-low border border-outline-variant/30 space-y-4 interactive-card">
-          <div className="flex items-center justify-between border-b border-outline-variant/20 pb-3 gap-2">
-            <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-primary text-lg">
-                verified_user
-              </span>
-              <h3 className="text-headline-sm font-headline-sm text-on-surface">
-                Stateless Auth &amp; Audit Pipeline
-              </h3>
+          <div className="space-y-4 font-code-md text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center text-center">
+              {current.pipeline.map((node) => (
+                <div
+                  key={node}
+                  className="p-3.5 border hairline bg-white/[0.02] text-on-surface"
+                >
+                  {node}
+                </div>
+              ))}
             </div>
-            <span className="font-code-md text-label-sm text-primary">
-              Spring Security + AOP
-            </span>
-          </div>
-          <p className="text-body-sm font-body-sm text-on-surface-variant">
-            Combining JWT access and refresh token authentication with
-            role-based access control, cross-cutting AOP audit logging, and
-            versioned Flyway database migrations.
-          </p>
-          <div className="p-3.5 rounded bg-surface-container-lowest border border-outline-variant/20 font-code-md text-label-sm space-y-2 text-on-surface-variant">
-            <div className="flex flex-wrap items-center justify-between gap-1 text-on-surface">
-              <span>[Client]</span> → <span>[JWT Filter]</span> →{" "}
-              <span>[RBAC + AOP]</span>
+
+            <div
+              className="p-4 border text-center font-semibold"
+              style={{
+                borderColor: `${currentHex}66`,
+                backgroundColor: `${currentHex}12`,
+                color: currentHex,
+              }}
+            >
+              {current.highlight}
             </div>
-            <div className="p-2 rounded bg-surface-container border border-primary/20 text-center text-primary">
-              Access / Refresh Token Check · Activity Logging
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
-              <span className="text-secondary">Docs: Swagger / OpenAPI</span>
-              <span className="text-tertiary">Migrations: Flyway</span>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] pt-1">
+              <span className="text-primary">{current.leftMeta}</span>
+              <span className="text-tertiary">{current.rightMeta}</span>
             </div>
           </div>
-          <div className="text-label-sm font-label-sm text-on-surface-variant flex justify-between pt-1">
-            <span>Pattern: Defense in Depth</span>
-            <span className="text-primary">Role-Based Access</span>
+
+          <div className="border-t hairline pt-4 flex flex-wrap items-center justify-between gap-2 font-code-md text-[11px] uppercase tracking-wider text-on-surface-variant">
+            <span>{current.patternLabel}</span>
+            <span style={{ color: currentHex }}>{current.outcomeLabel}</span>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

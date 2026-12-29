@@ -1,120 +1,143 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { NAV_ITEMS, PROFILE } from "@/data/portfolio";
+import { useScene } from "@/components/SceneContext";
 
-const NAV_ITEMS = [
-  { id: "hero", label: "Overview" },
-  { id: "experience", label: "Experience" },
-  { id: "projects", label: "Projects" },
-  { id: "system-design", label: "Architecture" },
-  { id: "tech-stack", label: "Skills" },
-  { id: "credentials", label: "Credentials" },
-  { id: "contact", label: "Contact" },
-] as const;
+function formatIST() {
+  try {
+    return new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).format(new Date());
+  } catch {
+    return "IST";
+  }
+}
 
 export function Header() {
-  const [activeId, setActiveId] = useState<string>("hero");
+  const { activeChapter, interactMode, toggleInteractMode } = useScene();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [istTime, setIstTime] = useState<string>("");
 
   useEffect(() => {
-    const sections = NAV_ITEMS.map((item) =>
-      document.getElementById(item.id)
-    ).filter((el): el is HTMLElement => el !== null);
-
-    if (sections.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-
-        if (visible[0]?.target.id) {
-          setActiveId(visible[0].target.id);
-        }
-      },
-      {
-        rootMargin: "-25% 0px -55% 0px",
-        threshold: [0.1, 0.25, 0.5],
-      }
-    );
-
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
+    setIstTime(formatIST());
+    const interval = window.setInterval(() => setIstTime(formatIST()), 30000);
+    const onScroll = () => setScrolled(window.scrollY > 32);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   return (
-    <header className="sticky top-0 w-full z-50 bg-surface/90 dark:bg-surface/90 backdrop-blur-md border-b border-outline-variant/30 dark:border-outline-variant/30 transition-all duration-200">
-      <div className="flex justify-between items-center w-full px-4 md:px-space-xl max-w-[1360px] mx-auto h-16">
-        {/* Brand & CLI Indicator */}
-        <div className="flex items-center gap-space-md min-w-0">
+    <header
+      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
+        scrolled
+          ? "bg-[#070a10]/80 backdrop-blur-xl border-b hairline"
+          : "bg-transparent border-b border-transparent"
+      }`}
+    >
+      <div className="flex justify-between items-center w-full px-5 md:px-10 max-w-[1520px] mx-auto h-16 md:h-20">
+        {/* Wordmark + Live IST Clock */}
+        <div className="flex items-center gap-4 min-w-0">
           <a
-            className="text-code-lg font-code-lg font-semibold text-primary dark:text-primary tracking-wide flex items-center gap-space-xs group truncate"
+            className="font-code-md text-code-md font-semibold text-on-surface tracking-wide flex items-center gap-1.5 group shrink-0"
             href="#hero"
           >
-            <span className="text-on-surface-variant font-code-md">&gt;</span>
-            <span className="group-hover:text-primary-fixed transition-colors truncate">
-              sumit.sirohi
+            <span className="text-primary">&gt;</span>
+            <span className="group-hover:text-primary transition-colors">
+              {PROFILE.wordmark}
             </span>
-            <span className="w-2 h-4 bg-primary inline-block cursor-blink ml-0.5 shrink-0"></span>
+            <span className="w-1.5 h-3.5 bg-primary inline-block cursor-blink ml-0.5" />
           </a>
-          <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/25 relative shrink-0">
-            <span className="relative flex h-2 w-2">
-              <span className="ping-slow absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+
+          <div className="hidden xl:flex items-center gap-2 font-code-md text-[11px] text-on-surface-variant border-l hairline pl-4">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="ping-slow absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
+              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-primary" />
             </span>
-            <span className="text-label-sm font-label-sm text-primary uppercase">
-              Open to Roles
+            <span className="text-primary uppercase tracking-wider">
+              {PROFILE.status}
             </span>
+            {istTime && (
+              <>
+                <span className="opacity-30">/</span>
+                <span className="tabular-nums">IN · {istTime} IST</span>
+              </>
+            )}
           </div>
         </div>
 
-        {/* Desktop Navigation Links with Scroll Spy */}
+        {/* Minimal Navigation Links with Framer Motion active dot */}
         <nav
-          className="hidden lg:flex items-center gap-5"
+          className="hidden lg:flex items-center gap-6"
           aria-label="Primary navigation"
         >
           {NAV_ITEMS.map((item) => {
-            const isActive = activeId === item.id;
+            const isActive = activeChapter === item.id;
             return (
               <a
                 key={item.id}
-                className={
+                className={`relative font-code-md text-[11px] uppercase tracking-[0.14em] py-1 transition-colors ${
                   isActive
-                    ? "nav-link text-primary font-label-md text-label-md border-b-2 border-primary pb-1 transition-all duration-150"
-                    : "nav-link text-on-surface-variant font-label-md text-label-md hover:text-on-surface hover:border-b-2 hover:border-outline-variant/50 pb-1 transition-all duration-150"
-                }
+                    ? "text-primary"
+                    : "text-on-surface-variant hover:text-on-surface"
+                }`}
                 href={`#${item.id}`}
               >
                 {item.label}
+                {isActive && (
+                  <motion.span
+                    className="absolute -bottom-0.5 left-0 right-0 h-[1px] bg-primary"
+                    layoutId="nav-active-line"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  />
+                )}
               </a>
             );
           })}
         </nav>
 
-        {/* Trailing Actions */}
-        <div className="flex items-center gap-space-sm shrink-0">
-          <a
-            className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded border border-outline-variant/40 bg-surface-container-low hover:border-secondary hover:bg-surface-container text-secondary font-code-md text-code-md transition-all duration-200 active:scale-95"
-            href="https://github.com/S78648"
-            rel="noopener noreferrer"
-            target="_blank"
+        {/* Actions */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <button
+            className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border font-code-md text-[11px] uppercase tracking-wider transition-all cursor-pointer ${
+              interactMode
+                ? "border-primary bg-primary/15 text-primary"
+                : "border-white/15 bg-white/[0.03] text-on-surface-variant hover:border-primary/50 hover:text-on-surface"
+            }`}
+            data-cursor="DRAG"
+            onClick={toggleInteractMode}
+            title="Toggle interactive 3D orbit mode"
+            type="button"
           >
-            <span className="material-symbols-outlined text-sm">code</span>
-            <span>GitHub</span>
-          </a>
+            <span className="material-symbols-outlined text-xs">
+              3d_rotation
+            </span>
+            <span>{interactMode ? "Orbit On" : "3D Orbit"}</span>
+          </button>
+
           <a
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-primary-container text-on-primary-container font-label-md text-label-md font-semibold hover:bg-primary hover:shadow-[0_0_15px_rgba(78,222,163,0.3)] transition-all duration-200 shadow-sm active:scale-95"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary text-[#070a10] font-code-md text-[11px] font-semibold uppercase tracking-wider hover:bg-primary-fixed transition-colors active:scale-95"
             data-magnetic="true"
-            href="/Sumit_Oct_2026_Resume_Latest.pdf"
-            download="Sumit_Sirohi_Resume.pdf"
+            href={PROFILE.resumePath}
+            download={PROFILE.resumeFilename}
             aria-label="Download Sumit Sirohi resume"
           >
             <span className="material-symbols-outlined text-sm">download</span>
-            <span>Resume.pdf</span>
+            <span className="hidden sm:inline">Resume.pdf</span>
+            <span className="sm:hidden">CV</span>
           </a>
+
           <button
-            className="lg:hidden flex items-center justify-center p-2 rounded border border-outline-variant/40 bg-surface-container-low text-on-surface hover:border-primary/50 transition-colors cursor-pointer"
+            className="lg:hidden flex items-center justify-center p-2 rounded-full border border-white/15 bg-white/[0.03] text-on-surface hover:border-primary/50 transition-colors cursor-pointer"
             onClick={() => setMobileOpen((prev) => !prev)}
             type="button"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
@@ -127,40 +150,52 @@ export function Header() {
         </div>
       </div>
 
-      {/* Mobile Navigation Drawer */}
-      {mobileOpen && (
-        <nav
-          className="lg:hidden border-t border-outline-variant/30 bg-surface/95 backdrop-blur-md px-4 py-4 space-y-2"
-          aria-label="Mobile navigation"
-        >
-          {NAV_ITEMS.map((item) => {
-            const isActive = activeId === item.id;
-            return (
+      {/* Animated Mobile Navigation Drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.nav
+            animate={{ opacity: 1, y: 0 }}
+            aria-label="Mobile navigation"
+            className="lg:hidden border-t hairline bg-[#070a10]/95 backdrop-blur-xl px-5 py-6 space-y-2"
+            exit={{ opacity: 0, y: -12 }}
+            initial={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+          >
+            {NAV_ITEMS.map((item, idx) => {
+              const isActive = activeChapter === item.id;
+              return (
+                <a
+                  key={item.id}
+                  className={`flex items-center justify-between px-3 py-2.5 border-b hairline font-display text-lg transition-colors ${
+                    isActive
+                      ? "text-primary"
+                      : "text-on-surface-variant hover:text-on-surface"
+                  }`}
+                  href={`#${item.id}`}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  <span>{item.label}</span>
+                  <span className="font-code-md text-[11px] opacity-60">
+                    0{idx}
+                  </span>
+                </a>
+              );
+            })}
+            <div className="pt-3 flex items-center justify-between font-code-md text-xs text-on-surface-variant">
               <a
-                key={item.id}
-                className={`block px-3 py-2 rounded font-label-md text-label-md transition-colors ${
-                  isActive
-                    ? "bg-primary/10 text-primary border border-primary/25"
-                    : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface"
-                }`}
-                href={`#${item.id}`}
+                className="text-secondary hover:underline"
+                href={PROFILE.github}
+                rel="noopener noreferrer"
+                target="_blank"
                 onClick={() => setMobileOpen(false)}
               >
-                {item.label}
+                GitHub ↗
               </a>
-            );
-          })}
-          <a
-            className="block px-3 py-2 rounded font-label-md text-label-md text-secondary hover:bg-surface-container transition-colors"
-            href="https://github.com/S78648"
-            rel="noopener noreferrer"
-            target="_blank"
-            onClick={() => setMobileOpen(false)}
-          >
-            GitHub ↗
-          </a>
-        </nav>
-      )}
+              <span className="text-primary">{PROFILE.status}</span>
+            </div>
+          </motion.nav>
+        )}
+      </AnimatePresence>
     </header>
   );
 }
