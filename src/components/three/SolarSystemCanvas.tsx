@@ -153,11 +153,217 @@ export default function SolarSystemCanvas() {
     const asteroidBelt = new THREE.Points(astGeo, astMat);
     scene.add(asteroidBelt);
 
+    // 2b. Luminous Icy Comet on a Tilted Elliptical Orbit (real anti-solar ion tail + curved dust tail)
+    const cometGroup = new THREE.Group();
+    scene.add(cometGroup);
+
+    const cometOrbitRx = 14.8 * orbitScale;
+    const cometOrbitRz = 7.4 * orbitScale;
+    const cometTiltX = 0.34;
+    const cometTiltZ = -0.22;
+    const cometPivot = new THREE.Group();
+    cometPivot.rotation.set(cometTiltX, 0.55, cometTiltZ);
+    scene.add(cometPivot);
+    cometPivot.add(cometGroup);
+
+    // Subtle faint elliptical path for the comet
+    const cOrbitPts: THREE.Vector3[] = [];
+    for (let i = 0; i < 160; i++) {
+      const a = (i / 160) * Math.PI * 2;
+      cOrbitPts.push(
+        new THREE.Vector3(
+          Math.cos(a) * cometOrbitRx,
+          0,
+          Math.sin(a) * cometOrbitRz
+        )
+      );
+    }
+    const cOrbitGeo = new THREE.BufferGeometry().setFromPoints(cOrbitPts);
+    const cOrbitMat = new THREE.LineBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.08,
+    });
+    cometPivot.add(new THREE.LineLoop(cOrbitGeo, cOrbitMat));
+
+    const cometNucleusGeo = new THREE.IcosahedronGeometry(0.14, 1);
+    const cometNucleusMat = new THREE.MeshBasicMaterial({ color: 0xeef6ff });
+    const cometNucleus = new THREE.Mesh(cometNucleusGeo, cometNucleusMat);
+    cometGroup.add(cometNucleus);
+
+    // Soft radiant coma halo
+    const comaGeo = new THREE.PlaneGeometry(1.15, 1.15);
+    const comaMat = new THREE.ShaderMaterial({
+      vertexShader: CORONA_VERTEX_SHADER,
+      fragmentShader: /* glsl */ `
+        varying vec2 vUv;
+        void main() {
+          float d = length(vUv - 0.5) * 2.0;
+          float a = exp(-d * d * 5.8) * 0.72 + pow(max(1.0 - d, 0.0), 3.0) * 0.25;
+          vec3 col = mix(vec3(0.55, 0.78, 1.0), vec3(1.0, 1.0, 1.0), clamp(1.0 - d * 1.4, 0.0, 1.0));
+          gl_FragColor = vec4(col, clamp(a, 0.0, 0.85));
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const comaMesh = new THREE.Mesh(comaGeo, comaMat);
+    cometGroup.add(comaMesh);
+
+    // Ion tail (always points away from the Sun) & wider dust tail
+    const makeTailGeo = (len: number, rEnd: number) => {
+      const geo = new THREE.ConeGeometry(rEnd, len, 16, 1, true);
+      // Tip sits at origin, widens outward along +Y
+      geo.translate(0, len * 0.5, 0);
+      geo.rotateX(Math.PI * 0.5); // points along +Z
+      return geo;
+    };
+    const ionTailGeo = makeTailGeo(4.2, 0.34);
+    const ionTailMat = new THREE.ShaderMaterial({
+      vertexShader: /* glsl */ `
+        varying float vAlong;
+        void main() {
+          vAlong = clamp(position.z / 4.2, 0.0, 1.0);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        varying float vAlong;
+        void main() {
+          float fade = pow(1.0 - vAlong, 2.1);
+          vec3 col = mix(vec3(0.92, 0.96, 1.0), vec3(0.45, 0.70, 1.0), vAlong);
+          gl_FragColor = vec4(col, fade * 0.42);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+    });
+    const ionTail = new THREE.Mesh(ionTailGeo, ionTailMat);
+    scene.add(ionTail);
+
+    const dustTailGeo = makeTailGeo(3.2, 0.58);
+    const dustTailMat = new THREE.ShaderMaterial({
+      vertexShader: /* glsl */ `
+        varying float vAlong;
+        void main() {
+          vAlong = clamp(position.z / 3.2, 0.0, 1.0);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        varying float vAlong;
+        void main() {
+          float fade = pow(1.0 - vAlong, 2.5);
+          gl_FragColor = vec4(vec3(0.88, 0.88, 0.90), fade * 0.24);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+    });
+    const dustTail = new THREE.Mesh(dustTailGeo, dustTailMat);
+    scene.add(dustTail);
+
+    // 2c. Shooting Meteors Pool (zero GC per frame)
+    const meteorCount = isMobile ? 3 : 5;
+    interface Meteor {
+      line: THREE.Line;
+      geo: THREE.BufferGeometry;
+      mat: THREE.LineBasicMaterial;
+      head: THREE.Mesh;
+      headMat: THREE.MeshBasicMaterial;
+      pos: THREE.Vector3;
+      vel: THREE.Vector3;
+      age: number;
+      life: number;
+      delay: number;
+      tailLen: number;
+    }
+    const meteors: Meteor[] = [];
+    const meteorHeadGeo = new THREE.SphereGeometry(0.06, 8, 8);
+    const meteorColorArr = new Float32Array([1, 1, 1, 0.65, 0.65, 0.7, 0.0, 0.0, 0.0]);
+
+    const resetMeteor = (m: Meteor, initialDelay?: number) => {
+      const startX = (Math.random() > 0.5 ? 1 : -1) * (16 + Math.random() * 14);
+      const startY = 8 + Math.random() * 14;
+      const startZ = -18 + Math.random() * 24;
+      m.pos.set(startX, startY, startZ);
+
+      const dirX = startX > 0 ? -(0.75 + Math.random() * 0.5) : 0.75 + Math.random() * 0.5;
+      const dirY = -(0.38 + Math.random() * 0.35);
+      const dirZ = (Math.random() - 0.5) * 0.4;
+      const speed = 16 + Math.random() * 14;
+      m.vel.set(dirX, dirY, dirZ).normalize().multiplyScalar(speed);
+      m.tailLen = 2.8 + Math.random() * 2.6;
+      m.age = 0;
+      m.life = 1.4 + Math.random() * 1.1;
+      m.delay = initialDelay ?? 1.8 + Math.random() * 4.5;
+      m.mat.opacity = 0;
+      m.headMat.opacity = 0;
+    };
+
+    for (let i = 0; i < meteorCount; i++) {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(9), 3));
+      geo.setAttribute("color", new THREE.BufferAttribute(meteorColorArr.slice(), 3));
+      const mat = new THREE.LineBasicMaterial({
+        vertexColors: true,
+        transparent: true,
+        opacity: 0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const line = new THREE.Line(geo, mat);
+      scene.add(line);
+
+      const headMat = new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const head = new THREE.Mesh(meteorHeadGeo, headMat);
+      scene.add(head);
+
+      const meteor: Meteor = {
+        line,
+        geo,
+        mat,
+        head,
+        headMat,
+        pos: new THREE.Vector3(),
+        vel: new THREE.Vector3(),
+        age: 0,
+        life: 1.5,
+        delay: 0,
+        tailLen: 3.5,
+      };
+      resetMeteor(meteor, 0.8 + i * 1.6);
+      meteors.push(meteor);
+    }
+
     const disposables: Array<{ dispose: () => void }> = [
       starGeo,
       starMat,
       astGeo,
       astMat,
+      cOrbitGeo,
+      cOrbitMat,
+      cometNucleusGeo,
+      cometNucleusMat,
+      comaGeo,
+      comaMat,
+      ionTailGeo,
+      ionTailMat,
+      dustTailGeo,
+      dustTailMat,
+      meteorHeadGeo,
+      ...meteors.flatMap((m) => [m.geo, m.mat, m.headMat]),
     ];
     const interactiveMeshes: THREE.Mesh[] = [];
 
@@ -548,6 +754,11 @@ export default function SolarSystemCanvas() {
     };
 
     let rafId = 0;
+    let cometAngle = 0.65;
+    const cometWorldPos = new THREE.Vector3();
+    const cometVelWorld = new THREE.Vector3();
+    const tailTarget = new THREE.Vector3();
+    const meteorDir = new THREE.Vector3();
     const clock = new THREE.Clock();
 
     const animate = () => {
@@ -573,6 +784,82 @@ export default function SolarSystemCanvas() {
       starMat.uniforms.uTime.value = elapsed;
       if (!prefersReducedMotion && !signal.pauseOrbits) {
         asteroidBelt.rotation.y += dt * 0.012;
+        cometAngle += dt * 0.14;
+      }
+
+      // Update Comet position & align tails away from the Sun
+      cometGroup.position.set(
+        Math.cos(cometAngle) * cometOrbitRx,
+        0,
+        Math.sin(cometAngle) * cometOrbitRz
+      );
+      cometGroup.updateWorldMatrix(true, false);
+      cometGroup.getWorldPosition(cometWorldPos);
+      comaMesh.quaternion.copy(camera.quaternion);
+      cometNucleus.rotation.x += dt * 0.4;
+      cometNucleus.rotation.y += dt * 0.3;
+
+      // Ion tail points strictly anti-solar (away from Sun at origin)
+      ionTail.position.copy(cometWorldPos);
+      tailTarget.copy(cometWorldPos).multiplyScalar(2.0);
+      ionTail.lookAt(tailTarget);
+
+      // Dust tail leans subtly behind velocity + anti-solar vector
+      cometVelWorld
+        .set(
+          -Math.sin(cometAngle) * cometOrbitRx,
+          0,
+          Math.cos(cometAngle) * cometOrbitRz
+        )
+        .applyQuaternion(cometPivot.quaternion)
+        .normalize()
+        .negate();
+      dustTail.position.copy(cometWorldPos);
+      tailTarget
+        .copy(cometWorldPos)
+        .normalize()
+        .multiplyScalar(0.75)
+        .addScaledVector(cometVelWorld, 0.38)
+        .add(cometWorldPos);
+      dustTail.lookAt(tailTarget);
+
+      // Update Shooting Meteors
+      if (!prefersReducedMotion) {
+        for (let i = 0; i < meteors.length; i++) {
+          const m = meteors[i];
+          if (m.delay > 0) {
+            m.delay -= dt;
+            continue;
+          }
+          m.age += dt;
+          if (m.age >= m.life) {
+            resetMeteor(m);
+            continue;
+          }
+          m.pos.addScaledVector(m.vel, dt);
+          const progress = m.age / m.life;
+          const fade = Math.sin(progress * Math.PI);
+          m.mat.opacity = fade * 0.9;
+          m.headMat.opacity = fade;
+          m.head.position.copy(m.pos);
+
+          meteorDir.copy(m.vel).normalize();
+          const posAttr = m.geo.attributes.position as THREE.BufferAttribute;
+          posAttr.setXYZ(0, m.pos.x, m.pos.y, m.pos.z);
+          posAttr.setXYZ(
+            1,
+            m.pos.x - meteorDir.x * m.tailLen * 0.45,
+            m.pos.y - meteorDir.y * m.tailLen * 0.45,
+            m.pos.z - meteorDir.z * m.tailLen * 0.45
+          );
+          posAttr.setXYZ(
+            2,
+            m.pos.x - meteorDir.x * m.tailLen,
+            m.pos.y - meteorDir.y * m.tailLen,
+            m.pos.z - meteorDir.z * m.tailLen
+          );
+          posAttr.needsUpdate = true;
+        }
       }
 
       SOLAR_BODIES.slice(1).forEach((cfg) => {
