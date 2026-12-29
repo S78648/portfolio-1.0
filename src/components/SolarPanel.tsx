@@ -134,7 +134,7 @@ export function SolarPanel() {
 
           {/* Translucent Black Internal Content Scroller */}
           <div
-            className="flex-1 overflow-y-auto overscroll-contain px-5 md:px-9 py-6 md:py-8 bg-transparent"
+            className="flex-1 overflow-y-auto overscroll-contain no-scrollbar px-5 md:px-9 py-6 md:py-8 bg-transparent"
             ref={scrollBodyRef}
           >
             <motion.div
