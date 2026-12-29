@@ -1041,16 +1041,10 @@ export default function SolarSystemCanvas() {
     const radialVec = new THREE.Vector3();
     const camDirVec = new THREE.Vector3();
     const camRightVec = new THREE.Vector3();
+    const camUpVec = new THREE.Vector3();
     const worldPosTmp = new THREE.Vector3();
     const cometWorldPos = new THREE.Vector3();
     const cometAntiSolar = new THREE.Vector3();
-
-    const drawerWidthFraction = () => {
-      const w = window.innerWidth;
-      if (w < 768) return 0;
-      const drawerPx = w >= 1024 ? Math.min(780, w * 0.52) : Math.min(720, w * 0.56);
-      return drawerPx / w;
-    };
 
     let rafId = 0;
     let tabHidden = false;
@@ -1222,7 +1216,7 @@ export default function SolarSystemCanvas() {
         }
       }
 
-      // Camera positioning (consistent sunlit left-side framing on desktop, upper window on mobile)
+      // Camera positioning: center the selected planet directly beneath the floating 3D spatial panel
       if (signal.panelOpen) {
         const activeId = signal.activeBody;
         const activeRt = bodyRuntime[activeId] ?? bodyRuntime.hero;
@@ -1234,43 +1228,32 @@ export default function SolarSystemCanvas() {
           activeId === "credentials"
             ? activeRt.size * 2.15
             : activeId === "projects" || activeId === "tech-stack"
-              ? activeRt.size * 1.5
+              ? activeRt.size * 1.48
               : activeRt.size;
 
         const fovRad = THREE.MathUtils.degToRad(camera.fov * 0.5);
         const dist = Math.max(
-          (visualRadius / Math.tan(fovRad)) * (mobileNow ? 3.1 : 2.35),
-          2.6
+          (visualRadius / Math.tan(fovRad)) * (mobileNow ? 3.8 : 3.25),
+          3.2
         );
 
         if (activeId === "hero" || worldPosTmp.lengthSq() < 0.001) {
-          camDirVec.set(0.28, 0.2, 0.94).normalize();
+          camDirVec.set(0.24, 0.22, 0.94).normalize();
         } else {
           radialVec.copy(worldPosTmp).negate().normalize();
-          camDirVec.copy(radialVec).applyAxisAngle(yAxis, 0.62);
-          camDirVec.y = 0.22;
+          camDirVec.copy(radialVec).applyAxisAngle(yAxis, 0.56);
+          camDirVec.y = 0.24;
           camDirVec.normalize();
         }
 
         camRightVec.crossVectors(upVec, camDirVec).normalize();
+        camUpVec.crossVectors(camDirVec, camRightVec).normalize();
 
-        if (mobileNow) {
-          const halfH = Math.tan(fovRad) * dist;
-          desiredLook.copy(worldPosTmp);
-          // Shift lookTarget DOWN so the planet appears cleanly in the top ~36% above the mobile bottom sheet
-          desiredLook.y -= halfH * 0.62;
-          desiredCamPos.copy(desiredLook).addScaledVector(camDirVec, dist);
-        } else {
-          const halfW = Math.tan(fovRad) * dist * camera.aspect;
-          const dw = drawerWidthFraction();
-          const railLeftFraction = Math.min(132 / w, 0.14);
-          const visibleCenter = (railLeftFraction + (1 - dw)) * 0.5;
-          const targetNdcX = visibleCenter * 2 - 1;
-          const shiftRight = -targetNdcX * halfW;
-
-          desiredLook.copy(worldPosTmp).addScaledVector(camRightVec, shiftRight);
-          desiredCamPos.copy(desiredLook).addScaledVector(camDirVec, dist);
-        }
+        const halfH = Math.tan(fovRad) * dist;
+        desiredLook.copy(worldPosTmp);
+        // Shift lookTarget UP so the planet anchors dead-center BELOW the floating 3D panel!
+        desiredLook.addScaledVector(camUpVec, halfH * (mobileNow ? 0.52 : 0.62));
+        desiredCamPos.copy(desiredLook).addScaledVector(camDirVec, dist);
       } else {
         if (!isDragging && !prefersReducedMotion && !signal.pauseOrbits) {
           targetSpherical.theta += dt * 0.018;

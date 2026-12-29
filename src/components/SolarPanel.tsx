@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useRef, type TouchEvent as ReactTouchEvent } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { SOLAR_BODIES, type CelestialId } from "@/data/portfolio";
 import { useScene } from "@/components/SceneContext";
@@ -60,6 +66,36 @@ export function SolarPanel() {
     ];
   const nextBody = SOLAR_BODIES[(activeChapterIdx + 1) % SOLAR_BODIES.length];
 
+  // Smooth 3D spatial tilt following cursor position
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+  const smoothX = useSpring(pointerX, { stiffness: 120, damping: 20 });
+  const smoothY = useSpring(pointerY, { stiffness: 120, damping: 20 });
+  const rotateY = useTransform(smoothX, [-1, 1], [-5.5, 5.5]);
+  const rotateX = useTransform(smoothY, [-1, 1], [6, -2.5]);
+
+  useEffect(() => {
+    if (!panelOpen) return;
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    const isTouch = window.matchMedia("(pointer: coarse)").matches;
+    if (prefersReduced || isTouch) {
+      pointerX.set(0);
+      pointerY.set(0);
+      return;
+    }
+
+    const onMove = (e: PointerEvent) => {
+      const nx = (e.clientX / window.innerWidth) * 2 - 1;
+      const ny = (e.clientY / window.innerHeight) * 2 - 1;
+      pointerX.set(nx);
+      pointerY.set(ny);
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onMove);
+  }, [panelOpen, pointerX, pointerY]);
+
   useEffect(() => {
     if (scrollBodyRef.current) {
       scrollBodyRef.current.scrollTop = 0;
@@ -77,7 +113,6 @@ export function SolarPanel() {
     }
   }, [openPlanetPanel]);
 
-  // Keyboard navigation: Esc closes, Arrows step, 0–7 jump directly to Sun–Neptune
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
@@ -116,96 +151,127 @@ export function SolarPanel() {
   return (
     <AnimatePresence>
       {panelOpen && (
-        <motion.section
-          key="solar-drawer"
-          animate={{ opacity: 1, x: 0 }}
-          aria-label={`${currentBody.planetName} — ${currentBody.label}`}
-          className="fixed inset-x-0 bottom-0 top-[38dvh] md:top-0 md:left-auto md:w-[min(720px,56vw)] lg:w-[min(780px,52vw)] z-50 flex flex-col bg-black/45 backdrop-blur-md border-t md:border-t-0 md:border-l border-white/15 rounded-t-2xl md:rounded-none shadow-[-24px_0_80px_rgba(0,0,0,0.65)]"
-          exit={{ opacity: 0, x: 40 }}
-          initial={{ opacity: 0, x: 48 }}
-          transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
+        <div
+          className="fixed inset-x-0 top-14 md:top-20 bottom-[21dvh] md:bottom-[26dvh] z-40 flex flex-col items-center justify-end pointer-events-none px-4 md:px-8"
+          style={{ perspective: "1350px" }}
         >
-          {/* Header with Mobile Grab Handle + Swipe-Down to Close */}
-          <div
-            className="flex flex-col px-6 md:px-9 pt-2.5 md:pt-5 pb-4 md:pb-5 border-b border-white/12 shrink-0 bg-black/25"
-            onTouchEnd={onHeaderTouchEnd}
-            onTouchStart={onHeaderTouchStart}
+          {/* Centered Floating Spatial 3D Card hovering directly above the planet */}
+          <motion.section
+            key="solar-3d-panel"
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            aria-label={`${currentBody.planetName} — ${currentBody.label}`}
+            className="pointer-events-auto relative w-full max-w-[780px] max-h-full flex flex-col rounded-2xl border border-white/20 bg-black/45 backdrop-blur-md shadow-[0_32px_90px_rgba(0,0,0,0.85),0_0_0_1px_rgba(255,255,255,0.06)_inset] overflow-hidden"
+            exit={{ opacity: 0, y: 26, scale: 0.94 }}
+            initial={{ opacity: 0, y: 34, scale: 0.92 }}
+            style={{
+              rotateX,
+              rotateY,
+              transformStyle: "preserve-3d",
+              transformOrigin: "center bottom",
+            }}
+            transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
           >
+            {/* Subtle top spatial rim highlight */}
             <div
               aria-hidden="true"
-              className="md:hidden mx-auto mb-3 w-10 h-1 rounded-full bg-white/30"
+              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/55 to-transparent"
             />
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3 min-w-0">
-                <span className="w-2.5 h-2.5 rounded-full bg-white shrink-0" />
-                <div className="min-w-0">
-                  <div className="font-code-md text-[10px] uppercase tracking-[0.18em] text-neutral-400 truncate">
-                    {currentBody.index} · {currentBody.planetName} —{" "}
-                    {currentBody.tagline}
-                  </div>
-                  <div className="font-display text-lg font-semibold text-white leading-tight truncate mt-0.5">
-                    {currentBody.label}
+
+            {/* Header with Mobile Grab Handle + Single Solar Map button */}
+            <div
+              className="flex flex-col px-5 md:px-8 pt-2.5 md:pt-4 pb-3.5 border-b border-white/12 shrink-0 bg-black/25"
+              onTouchEnd={onHeaderTouchEnd}
+              onTouchStart={onHeaderTouchStart}
+            >
+              <div
+                aria-hidden="true"
+                className="md:hidden mx-auto mb-2.5 w-10 h-1 rounded-full bg-white/30"
+              />
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="w-2 h-2 rounded-full bg-white shrink-0" />
+                  <div className="min-w-0">
+                    <div className="font-code-md text-[10px] uppercase tracking-[0.18em] text-neutral-400 truncate">
+                      {currentBody.index} · {currentBody.planetName} —{" "}
+                      {currentBody.tagline}
+                    </div>
+                    <div className="font-display text-base md:text-lg font-semibold text-white leading-tight truncate">
+                      {currentBody.label}
+                    </div>
                   </div>
                 </div>
-              </div>
 
+                <button
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/20 bg-black/60 hover:bg-white hover:text-black font-code-md text-[10px] uppercase tracking-[0.14em] text-white transition-colors cursor-pointer shrink-0"
+                  onClick={closePanelToOverview}
+                  type="button"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Solar Map</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Translucent Scrollable Body (scrollbar hidden) */}
+            <div
+              className="flex-1 overflow-y-auto overscroll-contain no-scrollbar px-5 md:px-8 py-6 bg-transparent"
+              ref={scrollBodyRef}
+            >
+              <motion.div
+                key={activeChapter}
+                animate={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0, y: 12 }}
+                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+              >
+                {renderPlanetContent(activeChapter)}
+              </motion.div>
+            </div>
+
+            {/* Prev / Next Planet Navigation Footer */}
+            <div className="flex items-center justify-between gap-3 px-5 md:px-8 py-3 border-t border-white/12 bg-black/25 shrink-0 font-code-md text-[10px] uppercase tracking-[0.14em]">
               <button
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-white/20 bg-neutral-950/80 hover:bg-white hover:text-black font-code-md text-[10px] uppercase tracking-[0.14em] text-white transition-colors cursor-pointer shrink-0"
-                onClick={closePanelToOverview}
+                className="inline-flex items-center gap-1.5 text-neutral-400 hover:text-white transition-colors cursor-pointer"
+                onClick={() => stepChapter(-1)}
                 type="button"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Solar Map</span>
+                <span>{prevBody.planetName}</span>
+                <span className="hidden sm:inline text-neutral-600">
+                  · {prevBody.shortLabel}
+                </span>
+              </button>
+
+              <span className="text-neutral-500 tabular-nums">
+                {currentBody.index} / 0{SOLAR_BODIES.length - 1}
+              </span>
+
+              <button
+                className="inline-flex items-center gap-1.5 text-white hover:text-neutral-300 transition-colors cursor-pointer"
+                onClick={() => stepChapter(1)}
+                type="button"
+              >
+                <span>{nextBody.planetName}</span>
+                <span className="hidden sm:inline text-neutral-500">
+                  · {nextBody.shortLabel}
+                </span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
-          </div>
+          </motion.section>
 
-          {/* Translucent Black Internal Content Scroller (scrollbar hidden) */}
-          <div
-            className="flex-1 overflow-y-auto overscroll-contain no-scrollbar px-5 md:px-9 py-6 md:py-8 bg-transparent"
-            ref={scrollBodyRef}
+          {/* Subtle glowing vertical 3D tether stem anchoring the floating panel directly to the planet below */}
+          <motion.div
+            animate={{ opacity: 1, scaleY: 1 }}
+            aria-hidden="true"
+            className="flex flex-col items-center shrink-0 origin-top"
+            exit={{ opacity: 0, scaleY: 0 }}
+            initial={{ opacity: 0, scaleY: 0 }}
+            transition={{ duration: 0.4, delay: 0.08 }}
           >
-            <motion.div
-              key={activeChapter}
-              animate={{ opacity: 1, y: 0 }}
-              initial={{ opacity: 0, y: 12 }}
-              transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
-            >
-              {renderPlanetContent(activeChapter)}
-            </motion.div>
-          </div>
-
-          {/* Minimal Prev / Next Footer */}
-          <div className="flex items-center justify-between gap-3 px-5 md:px-9 py-3 border-t border-white/12 bg-black/25 shrink-0 font-code-md text-[10px] uppercase tracking-[0.14em] mb-[60px] md:mb-0">
-            <button
-              className="inline-flex items-center gap-1.5 text-neutral-400 hover:text-white transition-colors cursor-pointer"
-              onClick={() => stepChapter(-1)}
-              type="button"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>{prevBody.planetName}</span>
-              <span className="hidden sm:inline text-neutral-600">
-                · {prevBody.shortLabel}
-              </span>
-            </button>
-
-            <span className="text-neutral-500 tabular-nums">
-              {currentBody.index} / 0{SOLAR_BODIES.length - 1}
-            </span>
-
-            <button
-              className="inline-flex items-center gap-1.5 text-white hover:text-neutral-300 transition-colors cursor-pointer"
-              onClick={() => stepChapter(1)}
-              type="button"
-            >
-              <span>{nextBody.planetName}</span>
-              <span className="hidden sm:inline text-neutral-500">
-                · {nextBody.shortLabel}
-              </span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </motion.section>
+            <div className="w-px h-7 md:h-10 bg-gradient-to-b from-white/55 via-white/25 to-white/5" />
+            <div className="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_12px_rgba(255,255,255,0.9)]" />
+          </motion.div>
+        </div>
       )}
     </AnimatePresence>
   );
