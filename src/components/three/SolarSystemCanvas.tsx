@@ -587,20 +587,22 @@ export default function SolarSystemCanvas() {
 
     const cometGroup = new THREE.Group();
     cometPivot.add(cometGroup);
-    const cometNucleusGeo = new THREE.IcosahedronGeometry(0.18, 1);
-    const cometNucleusMat = new THREE.MeshBasicMaterial({ color: 0xf4f9ff });
+    const cometNucleusGeo = new THREE.SphereGeometry(0.08, 16, 16);
+    const cometNucleusMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
     cometGroup.add(new THREE.Mesh(cometNucleusGeo, cometNucleusMat));
 
-    const comaGeo = new THREE.PlaneGeometry(1.75, 1.75);
+    const comaGeo = new THREE.PlaneGeometry(1.45, 1.45);
     const comaMat = new THREE.ShaderMaterial({
       vertexShader: CORONA_VERTEX_SHADER,
       fragmentShader: /* glsl */ `
         varying vec2 vUv;
         void main() {
           float d = length(vUv - 0.5) * 2.0;
-          float a = exp(-d * d * 5.0) * 0.92 + pow(max(1.0 - d, 0.0), 3.0) * 0.35;
-          vec3 col = mix(vec3(0.45, 0.75, 1.0), vec3(1.0), clamp(1.0 - d * 1.35, 0.0, 1.0));
-          gl_FragColor = vec4(col, clamp(a, 0.0, 0.95));
+          // Pure Gaussian falloff fading cleanly to 0 before edge (zero hard ring!)
+          float core = exp(-d * d * 18.0) * 0.95;
+          float coma = exp(-d * d * 5.2) * 0.42 * smoothstep(1.0, 0.65, d);
+          vec3 col = mix(vec3(0.52, 0.78, 1.0), vec3(1.0), clamp(core * 1.2, 0.0, 1.0));
+          gl_FragColor = vec4(col, clamp(core + coma, 0.0, 0.95));
         }
       `,
       transparent: true,
@@ -610,15 +612,15 @@ export default function SolarSystemCanvas() {
     const comaMesh = new THREE.Mesh(comaGeo, comaMat);
     cometGroup.add(comaMesh);
 
-    // Wide luminous billboarded comet tail (ion + dust) — crisp on EVERY GPU
-    const cometTailGeo = new THREE.PlaneGeometry(6.8, 1.05);
-    cometTailGeo.translate(-3.4, 0, 0); // head at x=0, tail extends along -X
+    // Delicate whisper-thin natural ion tail fading smoothly into deep space
+    const cometTailGeo = new THREE.PlaneGeometry(6.4, 0.78);
+    cometTailGeo.translate(-3.2, 0, 0); // head at x=0, tail extends along -X
     const cometIonMat = new THREE.ShaderMaterial({
       uniforms: {
         uTime: { value: 0 },
-        uOpacity: { value: 0.85 },
-        uHeadColor: { value: new THREE.Color(0xdcf0ff) },
-        uTailColor: { value: new THREE.Color(0x4b92ff) },
+        uOpacity: { value: 0.62 },
+        uHeadColor: { value: new THREE.Color(0xe6f2ff) },
+        uTailColor: { value: new THREE.Color(0x5588dd) },
       },
       vertexShader: STREAK_VERTEX_SHADER,
       fragmentShader: STREAK_FRAGMENT_SHADER,
@@ -707,9 +709,9 @@ export default function SolarSystemCanvas() {
         .multiplyScalar(fromRight ? -1 : 1)
         .addScaledVector(skyUp, -(0.28 + Math.random() * 0.25))
         .normalize();
-      m.speed = 16 + Math.random() * 14;
-      m.len = 4.6 + Math.random() * 3.8;
-      m.width = 0.22 + Math.random() * 0.14;
+      m.speed = 20 + Math.random() * 14;
+      m.len = 4.2 + Math.random() * 3.0;
+      m.width = 0.085 + Math.random() * 0.055; // crisp delicate real shooting-star streak
       m.life = 2.0 + Math.random() * 1.1;
       m.age = preProgress * m.life;
       m.pos.addScaledVector(m.dir, m.speed * m.age);
@@ -750,18 +752,29 @@ export default function SolarSystemCanvas() {
       });
     }
 
-    // 8. Blazing Fireball Meteor (Bolide) — thick ribbon flame + glowing core + embers
+    // 8. Natural Photographic Bolide / Fireball Meteor (pinpoint white-gold core + soft Gaussian halo + narrow tapering streak)
     const fireballGroup = new THREE.Group();
     scene.add(fireballGroup);
-    const fbCoreGeo = new THREE.IcosahedronGeometry(0.45, 2);
-    const fbCoreMat = new THREE.MeshBasicMaterial({ color: 0xffd080 });
+    const fbCoreGeo = new THREE.SphereGeometry(0.11, 16, 16);
+    const fbCoreMat = new THREE.MeshBasicMaterial({ color: 0xfff8e6 });
     fireballGroup.add(new THREE.Mesh(fbCoreGeo, fbCoreMat));
 
-    const fbHaloGeo = new THREE.PlaneGeometry(3.8, 3.8);
+    const fbHaloGeo = new THREE.PlaneGeometry(2.2, 2.2);
     const fbHaloMat = new THREE.ShaderMaterial({
-      uniforms: { uTime: { value: 0 }, uIntensity: { value: 0.95 } },
+      uniforms: { uTime: { value: 0 }, uIntensity: { value: 0.85 } },
       vertexShader: CORONA_VERTEX_SHADER,
-      fragmentShader: CORONA_FRAGMENT_SHADER,
+      fragmentShader: /* glsl */ `
+        uniform float uTime;
+        uniform float uIntensity;
+        varying vec2 vUv;
+        void main() {
+          float d = length(vUv - 0.5) * 2.0;
+          float core = exp(-d * d * 24.0);
+          float bloom = exp(-d * d * 6.5) * 0.45 * smoothstep(1.0, 0.55, d);
+          vec3 col = mix(vec3(1.0, 0.52, 0.14), vec3(1.0, 0.96, 0.86), clamp(core * 1.4, 0.0, 1.0));
+          gl_FragColor = vec4(col, clamp((core + bloom) * uIntensity, 0.0, 0.95));
+        }
+      `,
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
@@ -772,9 +785,9 @@ export default function SolarSystemCanvas() {
     const fbStreakMat = new THREE.ShaderMaterial({
       uniforms: {
         uTime: { value: 0 },
-        uOpacity: { value: 0.96 },
-        uHeadColor: { value: new THREE.Color(0xfff1c4) },
-        uTailColor: { value: new THREE.Color(0xd9380b) },
+        uOpacity: { value: 0.88 },
+        uHeadColor: { value: new THREE.Color(0xfff4d6) },
+        uTailColor: { value: new THREE.Color(0xd96226) },
       },
       vertexShader: STREAK_VERTEX_SHADER,
       fragmentShader: STREAK_FRAGMENT_SHADER,
@@ -784,7 +797,7 @@ export default function SolarSystemCanvas() {
       blending: THREE.AdditiveBlending,
     });
     const fbStreak = new THREE.Mesh(streakGeo, fbStreakMat);
-    fbStreak.scale.set(14.5, 2.2, 1);
+    fbStreak.scale.set(11.5, 0.68, 1);
     scene.add(fbStreak);
     disposables.push(fbCoreGeo, fbCoreMat, fbHaloGeo, fbHaloMat, fbStreakMat);
 
@@ -1137,9 +1150,11 @@ export default function SolarSystemCanvas() {
       cometGroup.updateWorldMatrix(true, false);
       cometGroup.getWorldPosition(cometWorldPos);
       comaMesh.quaternion.copy(camera.quaternion);
-      cometAntiSolar.copy(cometWorldPos).normalize().negate(); // points from tail toward Sun, so head=x:0 leads sunward!
+      cometAntiSolar.copy(cometWorldPos).normalize().negate();
       cometIonMat.uniforms.uTime.value = elapsed;
       alignRibbon(cometIonMesh, cometWorldPos, cometAntiSolar, camera.position);
+      // Shift comet tail origin so its bright head (x = 0 on plane) matches the nucleus accurately
+      cometIonMesh.position.addScaledVector(cometAntiSolar, 0.1);
 
       // Update Fireball Meteor (Bolide) — visible even on reduced motion (statically posed mid-sky!)
       fireballGroup.position.copy(fireball.pos);

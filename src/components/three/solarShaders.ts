@@ -189,9 +189,12 @@ export const ATMOSPHERE_FRAGMENT_SHADER = /* glsl */ `
     vec3 N = normalize(vNormalWorld);
     vec3 V = normalize(cameraPosition - vWorldPos);
     vec3 L = normalize(-vWorldPos);
-    float rim = pow(clamp(0.65 - dot(N, V), 0.0, 1.0), 2.8);
-    float daySide = smoothstep(-0.35, 0.55, dot(-N, L));
-    gl_FragColor = vec4(uColor, rim * (0.28 + daySide * 0.72) * uIntensity);
+    // For BackSide sphere, dot(-N, V) is 0.0 at the outer silhouette edge and > 0.0 inward
+    float viewDepth = max(dot(-N, V), 0.0);
+    // Smooth exponential falloff fading to ZERO at the outer edge (no hard ring!)
+    float softEdge = pow(smoothstep(0.0, 0.55, viewDepth), 2.4) * smoothstep(0.95, 0.35, viewDepth);
+    float daySide = smoothstep(-0.25, 0.65, dot(-N, L));
+    gl_FragColor = vec4(uColor, softEdge * (0.18 + daySide * 0.82) * uIntensity);
   }
 `;
 
@@ -474,18 +477,22 @@ export const STREAK_FRAGMENT_SHADER = /* glsl */ `
   varying vec2 vUv;
 
   void main() {
-    // vUv.x = 1.0 at incandescent head, 0.0 at faded tail tip
-    // vUv.y = 0.0..1.0 across ribbon width
+    // vUv.x = 1.0 at head, 0.0 at tail tip; vUv.y = 0.0..1.0 across ribbon width
     float across = abs(vUv.y - 0.5) * 2.0;
-    float widthFalloff = pow(max(1.0 - across, 0.0), mix(1.4, 3.2, 1.0 - vUv.x));
-    float alongFade = pow(clamp(vUv.x, 0.0, 1.0), 1.65);
-    float flicker = 0.85 + 0.15 * sin(vUv.x * 26.0 - uTime * 22.0);
-    float headFlare = exp(-pow(1.0 - vUv.x, 2.0) * 65.0) * exp(-across * across * 6.0);
+    // Ultra-soft Gaussian falloff across width so edges dissolve naturally into space
+    float widthFalloff = exp(-across * across * mix(16.0, 6.0, vUv.x));
+    // Smooth cubic taper from bright head to invisible tail + soft tip round-off at head
+    float headCap = smoothstep(1.0, 0.94, vUv.x);
+    float alongFade = pow(clamp(vUv.x, 0.0, 1.0), 2.4) * headCap;
+    // Subtle natural atmospheric ionization flicker
+    float flicker = 0.92 + 0.08 * sin(vUv.x * 18.0 - uTime * 16.0);
+    // Tiny pinpoint incandescent star head
+    float headDot = exp(-pow((vUv.x - 0.95) * 28.0, 2.0)) * exp(-across * across * 18.0);
 
-    vec3 col = mix(uTailColor, uHeadColor, smoothstep(0.1, 0.88, vUv.x));
-    col += vec3(1.0) * headFlare * 1.1;
+    vec3 col = mix(uTailColor, uHeadColor, smoothstep(0.08, 0.92, vUv.x));
+    col += vec3(1.0) * headDot * 0.95;
 
-    float alpha = (alongFade * widthFalloff * flicker + headFlare) * uOpacity;
-    gl_FragColor = vec4(col, clamp(alpha, 0.0, 1.0));
+    float alpha = (alongFade * widthFalloff * flicker * 0.82 + headDot * 0.9) * uOpacity;
+    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.95));
   }
 `;
