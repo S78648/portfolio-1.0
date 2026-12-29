@@ -29,7 +29,7 @@ export function Header() {
 
   return (
     <header className="fixed top-0 inset-x-0 z-40 pointer-events-none">
-      <div className="flex justify-between items-center w-full px-5 md:px-10 h-16 md:h-20">
+      <div className="flex justify-between items-center w-full px-4 md:px-10 h-14 md:h-20">
         {/* Left: Wordmark + Live Status */}
         <div className="flex items-center gap-3 pointer-events-auto">
           <button

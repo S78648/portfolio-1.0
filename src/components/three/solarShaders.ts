@@ -263,8 +263,8 @@ export const PLANET_FRAGMENT_SHADER = /* glsl */ `
     vec3 V = normalize(cameraPosition - vWorldPos);
     vec3 L = normalize(-vWorldPos); // Sunlight coming from origin
     float ndotl = dot(N, L);
-    float diff = smoothstep(-0.08, 0.95, ndotl);
-    float light = 0.09 + diff * 1.05; // realistic dark night side
+    float diff = smoothstep(-0.12, 0.95, ndotl);
+    float light = 0.22 + diff * 1.12; // rich vivid terminator while keeping night side subtly legible
 
     vec3 p = vPosLocal;
     vec3 baseCol = vec3(0.5);
@@ -349,13 +349,17 @@ export const PLANET_FRAGMENT_SHADER = /* glsl */ `
       // Neptune: deep azure methane atmosphere with bright high-altitude cirrus bands
       float warp = fbm5(p * 2.8 + vec3(uTime * 0.015, 0.0, 0.0)) * 0.12;
       float streak = fbm5(vec3(p.x * 2.2, (p.y + warp) * 8.0, p.z * 2.2));
-      baseCol = mix(vec3(0.05, 0.16, 0.48), vec3(0.18, 0.48, 0.88), smoothstep(-0.4, 0.5, streak));
-      baseCol = mix(baseCol, vec3(0.72, 0.86, 0.98), smoothstep(0.46, 0.72, streak) * 0.42);
-    } else {
+      baseCol = mix(vec3(0.08, 0.24, 0.64), vec3(0.24, 0.56, 0.96), smoothstep(-0.4, 0.5, streak));
+      baseCol = mix(baseCol, vec3(0.76, 0.88, 1.0), smoothstep(0.46, 0.72, streak) * 0.45);
+    } else if (uKind < 8.5) {
       // Moon: realistic cratered grey lunar regolith
       float mare = fbm5(p * 3.0 + vec3(0.5, 0.1, -0.8));
       float craters = ridged(p * 11.0);
-      baseCol = mix(vec3(0.24, 0.24, 0.25), vec3(0.70, 0.70, 0.72), clamp(0.48 + mare * 0.38 + craters * 0.2, 0.0, 1.0));
+      baseCol = mix(vec3(0.26, 0.26, 0.28), vec3(0.74, 0.74, 0.76), clamp(0.5 + mare * 0.36 + craters * 0.2, 0.0, 1.0));
+    } else {
+      // Uranus: serene cyan-pale ice giant
+      float band = sin(p.y * 8.0) * 0.06;
+      baseCol = mix(vec3(0.44, 0.74, 0.80), vec3(0.68, 0.88, 0.92), 0.5 + band);
     }
 
     vec3 col = baseCol * (light + bump * diff * 0.09);
@@ -450,5 +454,38 @@ export const STAR_FRAGMENT_SHADER = /* glsl */ `
     float core = pow(1.0 - d * 2.0, 2.5);
     // Pure white / silver-grey starlight
     gl_FragColor = vec4(vec3(vBright), core * vTwinkle);
+  }
+`;
+
+// Volumetric 3D ribbon streak shader for shooting meteors & fireball bolide (visible on ALL GPUs including Windows ANGLE where gl.lineWidth = 1px!)
+export const STREAK_VERTEX_SHADER = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+export const STREAK_FRAGMENT_SHADER = /* glsl */ `
+  uniform float uTime;
+  uniform float uOpacity;
+  uniform vec3 uHeadColor;
+  uniform vec3 uTailColor;
+  varying vec2 vUv;
+
+  void main() {
+    // vUv.x = 1.0 at incandescent head, 0.0 at faded tail tip
+    // vUv.y = 0.0..1.0 across ribbon width
+    float across = abs(vUv.y - 0.5) * 2.0;
+    float widthFalloff = pow(max(1.0 - across, 0.0), mix(1.4, 3.2, 1.0 - vUv.x));
+    float alongFade = pow(clamp(vUv.x, 0.0, 1.0), 1.65);
+    float flicker = 0.85 + 0.15 * sin(vUv.x * 26.0 - uTime * 22.0);
+    float headFlare = exp(-pow(1.0 - vUv.x, 2.0) * 65.0) * exp(-across * across * 6.0);
+
+    vec3 col = mix(uTailColor, uHeadColor, smoothstep(0.1, 0.88, vUv.x));
+    col += vec3(1.0) * headFlare * 1.1;
+
+    float alpha = (alongFade * widthFalloff * flicker + headFlare) * uOpacity;
+    gl_FragColor = vec4(col, clamp(alpha, 0.0, 1.0));
   }
 `;

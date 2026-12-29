@@ -26,50 +26,51 @@ export function SolarHud() {
         {!panelOpen && (
           <motion.div
             animate={{ opacity: 1, y: 0 }}
-            className="fixed left-5 right-5 md:right-auto md:left-10 top-24 z-20 md:max-w-[390px] pointer-events-none space-y-4"
+            className="fixed left-4 right-4 md:right-auto md:left-10 top-16 md:top-24 z-20 md:max-w-[390px] pointer-events-none space-y-2.5 md:space-y-4"
             exit={{ opacity: 0, y: -12 }}
             initial={{ opacity: 0, y: 16 }}
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
           >
-            <div className="inline-flex items-center gap-2 font-code-md text-[10px] uppercase tracking-[0.18em] text-neutral-400">
+            <div className="hidden sm:inline-flex items-center gap-2 font-code-md text-[10px] uppercase tracking-[0.18em] text-neutral-400">
               <span className="w-1.5 h-1.5 rounded-full bg-white pulse-dot" />
               <span>Select Sun or Any Planet</span>
             </div>
 
-            <div className="space-y-1.5">
-              <h1 className="font-display font-bold uppercase tracking-[-0.04em] leading-[0.88] text-white text-[clamp(2.6rem,5.2vw,4.5rem)]">
-                Sumit
-                <br />
-                <span className="text-stroke-subtle">Sirohi</span>
+            <div className="space-y-1">
+              <h1 className="font-display font-bold uppercase tracking-[-0.04em] leading-[0.88] text-white text-[clamp(2rem,8.5vw,4.5rem)]">
+                Sumit{" "}
+                <span className="md:hidden text-stroke-subtle">Sirohi</span>
+                <br className="hidden md:block" />
+                <span className="hidden md:inline text-stroke-subtle">Sirohi</span>
               </h1>
-              <p className="font-code-md text-[11px] uppercase tracking-[0.12em] text-neutral-300 pt-1">
+              <p className="font-code-md text-[10px] md:text-[11px] uppercase tracking-[0.12em] text-neutral-300 pt-0.5">
                 {PROFILE.headlineRole}
               </p>
             </div>
 
-            <p className="hidden sm:block text-sm text-neutral-400 leading-relaxed max-w-xs">
+            <p className="hidden md:block text-sm text-neutral-400 leading-relaxed max-w-xs">
               ~3 years building scalable REST APIs, real-time messaging systems,
               and AI-powered full-stack platforms. Technical Lead at{" "}
               <strong className="text-white font-medium">Stratisca</strong>.
             </p>
 
-            <div className="flex flex-wrap items-center gap-2.5 pt-1 pointer-events-auto">
+            <div className="flex flex-wrap items-center gap-2 pt-0.5 pointer-events-auto">
               <button
-                className="px-4 py-2 rounded-full bg-white text-black font-code-md text-[11px] font-semibold uppercase tracking-wider hover:bg-neutral-200 transition-colors cursor-pointer"
+                className="px-3.5 py-1.5 md:px-4 md:py-2 rounded-full bg-white text-black font-code-md text-[10px] md:text-[11px] font-semibold uppercase tracking-wider hover:bg-neutral-200 transition-colors cursor-pointer"
                 onClick={() => openPlanetPanel("projects")}
                 type="button"
               >
                 Earth · Projects
               </button>
               <button
-                className="px-4 py-2 rounded-full bg-black/80 backdrop-blur-md border border-white/20 text-white hover:border-white font-code-md text-[11px] uppercase tracking-wider transition-colors cursor-pointer"
+                className="px-3.5 py-1.5 md:px-4 md:py-2 rounded-full bg-black/80 backdrop-blur-md border border-white/20 text-white hover:border-white font-code-md text-[10px] md:text-[11px] uppercase tracking-wider transition-colors cursor-pointer"
                 onClick={() => openPlanetPanel("hero")}
                 type="button"
               >
                 Sun · About
               </button>
               <button
-                className="px-3.5 py-2 rounded-full bg-black/80 backdrop-blur-md border border-white/15 text-neutral-300 hover:text-white hover:border-white/50 font-code-md text-[11px] transition-colors cursor-pointer flex items-center gap-1"
+                className="px-2.5 py-1.5 md:px-3.5 md:py-2 rounded-full bg-black/80 backdrop-blur-md border border-white/15 text-neutral-300 hover:text-white hover:border-white/50 font-code-md text-[10px] md:text-[11px] transition-colors cursor-pointer flex items-center gap-1"
                 onClick={() =>
                   copyToClipboard(PROFILE.email, "Email copied to clipboard!")
                 }
