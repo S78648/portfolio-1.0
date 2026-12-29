@@ -100,13 +100,13 @@ export function SolarPanel() {
           key="solar-drawer"
           animate={{ opacity: 1, x: 0 }}
           aria-label={`${currentBody.planetName} — ${currentBody.label}`}
-          className="fixed inset-x-0 bottom-0 top-[38dvh] md:top-0 md:left-auto md:w-[min(720px,56vw)] lg:w-[min(780px,52vw)] z-50 flex flex-col bg-black/70 backdrop-blur-xl border-t md:border-t-0 md:border-l border-white/15 rounded-t-2xl md:rounded-none shadow-[-24px_0_80px_rgba(0,0,0,0.8)]"
+          className="fixed inset-x-0 bottom-0 top-[38dvh] md:top-0 md:left-auto md:w-[min(720px,56vw)] lg:w-[min(780px,52vw)] z-50 flex flex-col bg-black/45 backdrop-blur-md border-t md:border-t-0 md:border-l border-white/15 rounded-t-2xl md:rounded-none shadow-[-24px_0_80px_rgba(0,0,0,0.65)]"
           exit={{ opacity: 0, x: 40 }}
           initial={{ opacity: 0, x: 48 }}
           transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
         >
           {/* Clean Monochrome Top Bar — Single Solar Map / Close Control */}
-          <div className="flex items-center justify-between gap-4 px-6 md:px-9 py-5 border-b border-white/12 shrink-0 bg-black/40">
+          <div className="flex items-center justify-between gap-4 px-6 md:px-9 py-5 border-b border-white/12 shrink-0 bg-black/25">
             <div className="flex items-center gap-3 min-w-0">
               <span className="w-2.5 h-2.5 rounded-full bg-white shrink-0" />
               <div className="min-w-0">
@@ -148,7 +148,7 @@ export function SolarPanel() {
           </div>
 
           {/* Minimal Prev / Next Footer */}
-          <div className="flex items-center justify-between gap-3 px-5 md:px-9 py-3 border-t border-white/12 bg-black/40 shrink-0 font-code-md text-[10px] uppercase tracking-[0.14em] mb-[60px] md:mb-0">
+          <div className="flex items-center justify-between gap-3 px-5 md:px-9 py-3 border-t border-white/12 bg-black/25 shrink-0 font-code-md text-[10px] uppercase tracking-[0.14em] mb-[60px] md:mb-0">
             <button
               className="inline-flex items-center gap-1.5 text-neutral-400 hover:text-white transition-colors cursor-pointer"
               onClick={() => stepChapter(-1)}
