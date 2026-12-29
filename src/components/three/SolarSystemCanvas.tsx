@@ -347,6 +347,161 @@ export default function SolarSystemCanvas() {
       meteors.push(meteor);
     }
 
+    // 2d. Cinematic Fireball Meteor (Bolide) streaking across the deep background
+    const fireballGroup = new THREE.Group();
+    scene.add(fireballGroup);
+
+    const fbCoreGeo = new THREE.IcosahedronGeometry(isMobile ? 0.24 : 0.34, 2);
+    const fbCoreMat = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 } },
+      vertexShader: /* glsl */ `
+        varying vec3 vNormal;
+        varying vec3 vPos;
+        void main() {
+          vPos = normalize(position);
+          vNormal = normalize(normalMatrix * normal);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform float uTime;
+        varying vec3 vNormal;
+        varying vec3 vPos;
+        void main() {
+          float crack = abs(sin(vPos.x * 11.0 + uTime * 2.0) * cos(vPos.y * 13.0 - uTime * 1.6) * sin(vPos.z * 9.0));
+          float heat = smoothstep(0.08, 0.55, crack);
+          vec3 crust = vec3(0.28, 0.08, 0.02);
+          vec3 molten = vec3(1.0, 0.52, 0.08);
+          vec3 whiteHot = vec3(1.0, 0.96, 0.80);
+          vec3 col = mix(crust, molten, heat);
+          col = mix(col, whiteHot, smoothstep(0.55, 0.92, heat + 0.22));
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    });
+    const fbCore = new THREE.Mesh(fbCoreGeo, fbCoreMat);
+    fireballGroup.add(fbCore);
+
+    const fbHaloGeo = new THREE.PlaneGeometry(isMobile ? 2.4 : 3.4, isMobile ? 2.4 : 3.4);
+    const fbHaloMat = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 }, uOpacity: { value: 0 } },
+      vertexShader: CORONA_VERTEX_SHADER,
+      fragmentShader: /* glsl */ `
+        uniform float uTime;
+        uniform float uOpacity;
+        varying vec2 vUv;
+        void main() {
+          vec2 c = vUv - 0.5;
+          float d = length(c) * 2.0;
+          float ang = atan(c.y, c.x);
+          float flicker = 0.86 + 0.14 * sin(ang * 9.0 + uTime * 7.0) * cos(ang * 5.0 - uTime * 5.0);
+          float core = exp(-d * d * 8.0);
+          float glow = pow(max(1.0 - d, 0.0), 2.8) * 0.68 * flicker;
+          vec3 col = mix(vec3(0.96, 0.28, 0.03), vec3(1.0, 0.82, 0.35), clamp(1.0 - d * 1.15, 0.0, 1.0));
+          col = mix(col, vec3(1.0, 0.98, 0.9), core);
+          gl_FragColor = vec4(col, clamp((core + glow) * uOpacity, 0.0, 0.95));
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const fbHalo = new THREE.Mesh(fbHaloGeo, fbHaloMat);
+    fireballGroup.add(fbHalo);
+
+    const fbTailLen = isMobile ? 8.5 : 13.0;
+    const fbTailGeo = makeTailGeo(fbTailLen, isMobile ? 0.62 : 0.9);
+    const fbTailMat = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 }, uOpacity: { value: 0 } },
+      vertexShader: /* glsl */ `
+        varying float vAlong;
+        varying vec2 vUv;
+        void main() {
+          vAlong = clamp(position.z / ${fbTailLen.toFixed(1)}, 0.0, 1.0);
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform float uTime;
+        uniform float uOpacity;
+        varying float vAlong;
+        varying vec2 vUv;
+        void main() {
+          float turb = 0.72 + 0.28 * sin(vAlong * 28.0 - uTime * 14.0) * cos(vUv.x * 18.0 + uTime * 6.0);
+          float fade = pow(1.0 - vAlong, 1.85) * turb;
+          vec3 head = vec3(1.0, 0.96, 0.78);
+          vec3 mid = vec3(1.0, 0.48, 0.06);
+          vec3 end = vec3(0.68, 0.14, 0.02);
+          vec3 col = mix(head, mid, smoothstep(0.0, 0.35, vAlong));
+          col = mix(col, end, smoothstep(0.32, 0.92, vAlong));
+          gl_FragColor = vec4(col, clamp(fade * 0.72 * uOpacity, 0.0, 0.9));
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+    });
+    const fbTail = new THREE.Mesh(fbTailGeo, fbTailMat);
+    scene.add(fbTail);
+
+    // Shedding ember sparks behind the fireball
+    const emberCount = isMobile ? 20 : 38;
+    const emberOffsets = new Float32Array(emberCount * 3);
+    const emberSeeds = new Float32Array(emberCount);
+    for (let i = 0; i < emberCount; i++) {
+      emberSeeds[i] = Math.random();
+    }
+    const emberGeo = new THREE.BufferGeometry();
+    emberGeo.setAttribute("position", new THREE.BufferAttribute(emberOffsets, 3));
+    const emberMat = new THREE.PointsMaterial({
+      color: 0xff8a2b,
+      size: isMobile ? 0.14 : 0.18,
+      transparent: true,
+      opacity: 0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const emberPoints = new THREE.Points(emberGeo, emberMat);
+    scene.add(emberPoints);
+
+    const fireballState = {
+      pos: new THREE.Vector3(),
+      vel: new THREE.Vector3(),
+      dir: new THREE.Vector3(),
+      side: new THREE.Vector3(),
+      age: 0,
+      life: 5.8,
+      delay: 1.0, // starts sweeping almost immediately on load
+    };
+    const resetFireball = (initialDelay?: number) => {
+      const fromRight = Math.random() > 0.35;
+      fireballState.pos.set(
+        fromRight ? 30 : -30,
+        11 + Math.random() * 6,
+        -24 - Math.random() * 10
+      );
+      const dx = fromRight ? -1 : 1;
+      const dy = -(0.28 + Math.random() * 0.16);
+      const dz = (Math.random() - 0.5) * 0.18;
+      fireballState.dir.set(dx, dy, dz).normalize();
+      fireballState.vel.copy(fireballState.dir).multiplyScalar(11.5);
+      fireballState.side
+        .crossVectors(fireballState.dir, new THREE.Vector3(0, 1, 0))
+        .normalize();
+      fireballState.age = 0;
+      fireballState.life = 5.4 + Math.random() * 1.4;
+      fireballState.delay = initialDelay ?? 5.5 + Math.random() * 4.5;
+      fbHaloMat.uniforms.uOpacity.value = 0;
+      fbTailMat.uniforms.uOpacity.value = 0;
+      emberMat.opacity = 0;
+      fireballGroup.visible = false;
+      fbTail.visible = false;
+      emberPoints.visible = false;
+    };
+    resetFireball(0.8);
+
     const disposables: Array<{ dispose: () => void }> = [
       starGeo,
       starMat,
@@ -363,6 +518,14 @@ export default function SolarSystemCanvas() {
       dustTailGeo,
       dustTailMat,
       meteorHeadGeo,
+      fbCoreGeo,
+      fbCoreMat,
+      fbHaloGeo,
+      fbHaloMat,
+      fbTailGeo,
+      fbTailMat,
+      emberGeo,
+      emberMat,
       ...meteors.flatMap((m) => [m.geo, m.mat, m.headMat]),
     ];
     const interactiveMeshes: THREE.Mesh[] = [];
@@ -859,6 +1022,63 @@ export default function SolarSystemCanvas() {
             m.pos.z - meteorDir.z * m.tailLen
           );
           posAttr.needsUpdate = true;
+        }
+
+        // Update background Fireball Meteor (Bolide)
+        if (fireballState.delay > 0) {
+          fireballState.delay -= dt;
+        } else {
+          fireballState.age += dt;
+          if (fireballState.age >= fireballState.life) {
+            resetFireball();
+          } else {
+            fireballGroup.visible = true;
+            fbTail.visible = true;
+            emberPoints.visible = true;
+
+            fireballState.pos.addScaledVector(fireballState.vel, dt);
+            const p = fireballState.age / fireballState.life;
+            const fade = Math.sin(p * Math.PI);
+
+            fireballGroup.position.copy(fireballState.pos);
+            fbCore.rotation.x += dt * 1.4;
+            fbCore.rotation.y += dt * 1.1;
+            fbHalo.quaternion.copy(camera.quaternion);
+            fbCoreMat.uniforms.uTime.value = elapsed;
+            fbHaloMat.uniforms.uTime.value = elapsed;
+            fbHaloMat.uniforms.uOpacity.value = fade;
+
+            fbTail.position.copy(fireballState.pos);
+            tailTarget
+              .copy(fireballState.pos)
+              .addScaledVector(fireballState.dir, -1);
+            fbTail.lookAt(tailTarget);
+            fbTailMat.uniforms.uTime.value = elapsed;
+            fbTailMat.uniforms.uOpacity.value = fade;
+
+            emberMat.opacity = fade * 0.85;
+            const eAttr = emberGeo.attributes.position as THREE.BufferAttribute;
+            for (let j = 0; j < emberCount; j++) {
+              const seed = emberSeeds[j];
+              const cycle = (seed + elapsed * 0.85) % 1.0;
+              const back = cycle * fbTailLen * 0.92;
+              const wobble =
+                Math.sin(elapsed * 6.0 + seed * 35.0) * (0.2 + cycle * 0.85);
+              const vert =
+                Math.cos(elapsed * 5.0 + seed * 29.0) * (0.15 + cycle * 0.65);
+              eAttr.setXYZ(
+                j,
+                fireballState.pos.x -
+                  fireballState.dir.x * back +
+                  fireballState.side.x * wobble,
+                fireballState.pos.y - fireballState.dir.y * back + vert,
+                fireballState.pos.z -
+                  fireballState.dir.z * back +
+                  fireballState.side.z * wobble
+              );
+            }
+            eAttr.needsUpdate = true;
+          }
         }
       }
 
