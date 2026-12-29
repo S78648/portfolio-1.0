@@ -132,12 +132,12 @@ export function SolarPanel() {
             key="solar-editorial-overlay"
             animate={{ opacity: 1, y: 0 }}
             aria-label={`${currentBody.planetName} — ${currentBody.label}`}
-            className="fixed inset-x-0 top-14 md:top-20 bottom-[18dvh] md:bottom-[23dvh] z-40 flex flex-col items-center px-5 md:pl-36 md:pr-12 pointer-events-none"
+            className="fixed inset-x-0 top-14 md:top-20 bottom-[18dvh] md:bottom-[23dvh] z-40 flex flex-col items-center px-5 md:pl-40 md:pr-12 pointer-events-none"
             exit={{ opacity: 0, y: 18 }}
             initial={{ opacity: 0, y: 24 }}
             transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
           >
-            <div className="w-full max-w-[760px] h-full flex flex-col pointer-events-auto">
+            <div className="w-full max-w-[1060px] h-full flex flex-col pointer-events-auto">
               {/* Minimal Hairline Top Control Bar */}
               <div
                 className="flex flex-col pb-3.5 border-b border-white/15 shrink-0"

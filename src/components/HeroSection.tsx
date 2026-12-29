@@ -23,7 +23,7 @@ export function HeroSection() {
         </p>
       </div>
 
-      <p className="text-[15px] text-neutral-300 leading-relaxed max-w-2xl">
+      <p className="text-[15px] text-neutral-300 leading-relaxed max-w-4xl">
         {PROFILE.intro} Currently Technical Lead at{" "}
         <strong className="text-white font-semibold">Stratisca</strong>,
         shipping an autonomous product catalogue platform with Next.js, Prisma,
