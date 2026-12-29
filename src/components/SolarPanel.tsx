@@ -66,13 +66,13 @@ export function SolarPanel() {
     ];
   const nextBody = SOLAR_BODIES[(activeChapterIdx + 1) % SOLAR_BODIES.length];
 
-  // Smooth holographic 3D perspective tilt following cursor
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
-  const smoothX = useSpring(pointerX, { stiffness: 120, damping: 20 });
-  const smoothY = useSpring(pointerY, { stiffness: 120, damping: 20 });
-  const rotateY = useTransform(smoothX, [-1, 1], [-4.5, 4.5]);
-  const rotateX = useTransform(smoothY, [-1, 1], [4.5, -2.5]);
+  // Smooth 3D box perspective tilt (resting angle makes the 3D box depth unmistakable even before moving the mouse!)
+  const pointerX = useMotionValue(-0.35);
+  const pointerY = useMotionValue(-0.2);
+  const smoothX = useSpring(pointerX, { stiffness: 110, damping: 20 });
+  const smoothY = useSpring(pointerY, { stiffness: 110, damping: 20 });
+  const rotateY = useTransform(smoothX, [-1, 1], [-10, 10]);
+  const rotateX = useTransform(smoothY, [-1, 1], [6.5, -4.5]);
 
   useEffect(() => {
     if (!panelOpen) return;
@@ -217,11 +217,57 @@ export function SolarPanel() {
               className="pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 w-[45%] h-4 rounded-full bg-white/30 blur-xl"
             />
 
-            {/* Pure Translucent Holographic Glass Card */}
-            <section
-              aria-label={`${currentBody.planetName} — ${currentBody.label}`}
-              className="relative w-full max-h-[calc(100dvh-26dvh-6rem)] md:max-h-[calc(100dvh-24dvh-6.5rem)] flex flex-col rounded-2xl border border-white/25 bg-black/25 backdrop-blur-xl shadow-[0_24px_80px_rgba(0,0,0,0.72),0_0_40px_rgba(255,255,255,0.06),inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-1px_0_rgba(255,255,255,0.18)] overflow-hidden"
+            {/* Pure Translucent 3D Extruded Glass Box (true front/back/side faces in preserve-3d space) */}
+            <div
+              className="relative w-full max-h-[calc(100dvh-26dvh-6rem)] md:max-h-[calc(100dvh-24dvh-6.5rem)]"
+              style={{ transformStyle: "preserve-3d" }}
             >
+              {/* Back Glass Face (28px deeper along Z-axis) */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none hidden sm:block absolute inset-0 rounded-2xl border border-white/20 bg-white/[0.03]"
+                style={{
+                  transform: "translateZ(-28px)",
+                  boxShadow: "0 36px 90px rgba(0,0,0,0.85)",
+                }}
+              />
+              {/* Mid Parallax Wireframe Layer */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none hidden sm:block absolute inset-0 rounded-2xl border border-white/10"
+                style={{ transform: "translateZ(-14px)" }}
+              />
+              {/* Top Extruded Glass Wall */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none hidden sm:block absolute inset-x-3 top-0 h-[28px] origin-top border-x border-t border-white/25 bg-gradient-to-b from-white/[0.16] to-white/[0.03]"
+                style={{ transform: "rotateX(-90deg)" }}
+              />
+              {/* Bottom Extruded Glass Wall */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none hidden sm:block absolute inset-x-3 bottom-0 h-[28px] origin-bottom border-x border-b border-white/20 bg-gradient-to-t from-white/[0.18] to-white/[0.04]"
+                style={{ transform: "rotateX(90deg)" }}
+              />
+              {/* Left Extruded Glass Wall */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none hidden sm:block absolute inset-y-3 left-0 w-[28px] origin-left border-y border-l border-white/25 bg-gradient-to-r from-white/[0.18] to-white/[0.03]"
+                style={{ transform: "rotateY(90deg)" }}
+              />
+              {/* Right Extruded Glass Wall */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none hidden sm:block absolute inset-y-3 right-0 w-[28px] origin-right border-y border-r border-white/25 bg-gradient-to-l from-white/[0.18] to-white/[0.03]"
+                style={{ transform: "rotateY(-90deg)" }}
+              />
+
+              {/* Front Holographic Glass Face */}
+              <section
+                aria-label={`${currentBody.planetName} — ${currentBody.label}`}
+                className="relative w-full max-h-[calc(100dvh-26dvh-6rem)] md:max-h-[calc(100dvh-24dvh-6.5rem)] flex flex-col rounded-2xl border border-white/30 bg-black/30 backdrop-blur-xl shadow-[0_24px_80px_rgba(0,0,0,0.72),0_0_40px_rgba(255,255,255,0.06),inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-1px_0_rgba(255,255,255,0.22),inset_1px_0_0_rgba(255,255,255,0.18),inset_-1px_0_0_rgba(255,255,255,0.18)] overflow-hidden"
+                style={{ transform: "translateZ(0px)" }}
+              >
               {/* Razor-thin glowing top & bottom specular lines */}
               <div
                 aria-hidden="true"
@@ -313,6 +359,7 @@ export function SolarPanel() {
                 </button>
               </div>
             </section>
+            </div>
           </motion.div>
         </div>
       )}
