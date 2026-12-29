@@ -116,6 +116,7 @@ export default function RootLayout({
     <html
       className={`dark ${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
       lang="en"
+      suppressHydrationWarning
     >
       <head>
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
@@ -128,7 +129,10 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
       </head>
-      <body className="bg-black text-white font-body-md antialiased selection:bg-white selection:text-black min-h-screen relative">
+      <body
+        className="bg-black text-white font-body-md antialiased selection:bg-white selection:text-black min-h-screen relative"
+        suppressHydrationWarning
+      >
         <PortfolioProvider>
           <SceneProvider>{children}</SceneProvider>
         </PortfolioProvider>
