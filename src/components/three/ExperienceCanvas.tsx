@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { SCENE_CHAPTERS } from "@/data/portfolio";
+import { CHAPTER_NODES, SCENE_CHAPTERS } from "@/data/portfolio";
 import { useScene } from "@/components/SceneContext";
 import {
   GRID_FRAGMENT_SHADER,
@@ -67,7 +67,7 @@ export default function ExperienceCanvas() {
     const targetPrimary = primaryColor.clone();
     const targetSecondary = secondaryColor.clone();
 
-    const monolithGeo = new THREE.IcosahedronGeometry(1.62, isMobile ? 3 : 5);
+    const monolithGeo = new THREE.IcosahedronGeometry(1.56, isMobile ? 3 : 5);
     const monolithMat = new THREE.ShaderMaterial({
       vertexShader: MONOLITH_VERTEX_SHADER,
       fragmentShader: MONOLITH_FRAGMENT_SHADER,
@@ -87,98 +87,128 @@ export default function ExperienceCanvas() {
     coreGroup.add(monolithMesh);
 
     // 2. Subtle outer architectural wireframe cage
-    const cageGeo = new THREE.IcosahedronGeometry(2.18, 1);
+    const cageGeo = new THREE.IcosahedronGeometry(2.08, 1);
     const cageWireGeo = new THREE.WireframeGeometry(cageGeo);
     const cageMat = new THREE.LineBasicMaterial({
       color: 0x4edea3,
       transparent: true,
-      opacity: 0.16,
+      opacity: 0.14,
       depthWrite: false,
     });
     const cageMesh = new THREE.LineSegments(cageWireGeo, cageMat);
     coreGroup.add(cageMesh);
 
-    // 3. Three orbital rings with different tilts
-    const ringGeo1 = new THREE.TorusGeometry(2.82, 0.011, 8, isMobile ? 64 : 112);
-    const ringMat1 = new THREE.MeshBasicMaterial({
+    // 3. Dedicated chapter orbital circle with 8 synced section nodes
+    const chapterRingGroup = new THREE.Group();
+    chapterRingGroup.rotation.x = Math.PI * 0.14;
+    coreGroup.add(chapterRingGroup);
+
+    const chapterRingRadius = 2.95;
+    const chapterRingGeo = new THREE.TorusGeometry(
+      chapterRingRadius,
+      0.014,
+      10,
+      isMobile ? 72 : 128
+    );
+    const chapterRingMat = new THREE.MeshBasicMaterial({
       color: 0x4edea3,
       transparent: true,
-      opacity: 0.28,
+      opacity: 0.36,
     });
-    const ring1 = new THREE.Mesh(ringGeo1, ringMat1);
-    ring1.rotation.x = Math.PI * 0.4;
-    ring1.rotation.y = Math.PI * 0.14;
-    coreGroup.add(ring1);
+    const chapterRingMesh = new THREE.Mesh(chapterRingGeo, chapterRingMat);
+    chapterRingGroup.add(chapterRingMesh);
 
-    const ringGeo2 = new THREE.TorusGeometry(3.28, 0.008, 8, isMobile ? 64 : 112);
+    const chapterNodeGeo = new THREE.OctahedronGeometry(0.115, 0);
+    const chapterNodes: Array<{
+      mesh: THREE.Mesh;
+      halo: THREE.Mesh;
+      mat: THREE.MeshBasicMaterial;
+      haloMat: THREE.MeshBasicMaterial;
+      angle: number;
+      baseColor: THREE.Color;
+    }> = [];
+    const haloGeo = new THREE.RingGeometry(0.16, 0.21, 24);
+
+    const nodeTetherPositions = new Float32Array(CHAPTER_NODES.length * 2 * 3);
+    CHAPTER_NODES.forEach((node, i) => {
+      const angle = (i / CHAPTER_NODES.length) * Math.PI * 2;
+      const x = Math.cos(angle) * chapterRingRadius;
+      const y = Math.sin(angle) * chapterRingRadius;
+      const baseColor = new THREE.Color(node.accentHex);
+
+      const mat = new THREE.MeshBasicMaterial({
+        color: baseColor.clone(),
+        transparent: true,
+        opacity: 0.85,
+      });
+      const mesh = new THREE.Mesh(chapterNodeGeo, mat);
+      mesh.position.set(x, y, 0);
+      chapterRingGroup.add(mesh);
+
+      const haloMat = new THREE.MeshBasicMaterial({
+        color: baseColor.clone(),
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.0,
+      });
+      const halo = new THREE.Mesh(haloGeo, haloMat);
+      halo.position.set(x, y, 0);
+      chapterRingGroup.add(halo);
+
+      nodeTetherPositions[i * 6] = 0;
+      nodeTetherPositions[i * 6 + 1] = 0;
+      nodeTetherPositions[i * 6 + 2] = 0;
+      nodeTetherPositions[i * 6 + 3] = x;
+      nodeTetherPositions[i * 6 + 4] = y;
+      nodeTetherPositions[i * 6 + 5] = 0;
+
+      chapterNodes.push({ mesh, halo, mat, haloMat, angle, baseColor });
+    });
+
+    const tetherGeo = new THREE.BufferGeometry();
+    tetherGeo.setAttribute(
+      "position",
+      new THREE.BufferAttribute(nodeTetherPositions, 3)
+    );
+    const tetherMat = new THREE.LineBasicMaterial({
+      color: 0x4cd7f6,
+      transparent: true,
+      opacity: 0.14,
+      depthWrite: false,
+    });
+    const tetherLines = new THREE.LineSegments(tetherGeo, tetherMat);
+    chapterRingGroup.add(tetherLines);
+
+    // Secondary ambient gyro rings
+    const ringGeo2 = new THREE.TorusGeometry(3.55, 0.007, 8, isMobile ? 64 : 112);
     const ringMat2 = new THREE.MeshBasicMaterial({
       color: 0x4cd7f6,
       transparent: true,
-      opacity: 0.2,
+      opacity: 0.16,
     });
     const ring2 = new THREE.Mesh(ringGeo2, ringMat2);
     ring2.rotation.x = Math.PI * 0.62;
     ring2.rotation.z = Math.PI * 0.2;
     coreGroup.add(ring2);
 
-    const ringGeo3 = new THREE.TorusGeometry(3.85, 0.006, 6, isMobile ? 56 : 96);
+    const ringGeo3 = new THREE.TorusGeometry(4.05, 0.005, 6, isMobile ? 56 : 96);
     const ringMat3 = new THREE.MeshBasicMaterial({
       color: 0xffb95f,
       transparent: true,
-      opacity: 0.14,
+      opacity: 0.11,
     });
     const ring3 = new THREE.Mesh(ringGeo3, ringMat3);
     ring3.rotation.x = Math.PI * 0.28;
     ring3.rotation.y = -Math.PI * 0.26;
     coreGroup.add(ring3);
 
-    // 4. Orbiting distributed-system satellite nodes + dynamic tethers
-    const satelliteCount = isMobile ? 6 : 12;
-    const satGeo = new THREE.OctahedronGeometry(0.085, 0);
-    const satellites: Array<{
-      mesh: THREE.Mesh;
-      mat: THREE.MeshBasicMaterial;
-      radius: number;
-      speed: number;
-      angle: number;
-      tilt: number;
-      verticalOffset: number;
-    }> = [];
-    const satColors = [0x4edea3, 0x4cd7f6, 0xffb95f];
-
-    for (let i = 0; i < satelliteCount; i++) {
-      const mat = new THREE.MeshBasicMaterial({
-        color: satColors[i % satColors.length],
-        transparent: true,
-        opacity: 0.78,
-      });
-      const mesh = new THREE.Mesh(satGeo, mat);
-      const radius = 2.65 + (i % 3) * 0.58;
-      const angle = (i / satelliteCount) * Math.PI * 2;
-      const speed = 0.2 + (i % 4) * 0.055;
-      const tilt = (i % 2 === 0 ? 1 : -1) * (0.28 + (i % 3) * 0.18);
-      const verticalOffset = Math.sin(i * 1.4) * 0.85;
-      coreGroup.add(mesh);
-      satellites.push({ mesh, mat, radius, speed, angle, tilt, verticalOffset });
-    }
-
-    const tetherPositions = new Float32Array(satelliteCount * 2 * 3);
-    const tetherGeo = new THREE.BufferGeometry();
-    tetherGeo.setAttribute(
-      "position",
-      new THREE.BufferAttribute(tetherPositions, 3)
+    // 4. Perspective horizon shader grid (spatial depth floor)
+    const gridGeo = new THREE.PlaneGeometry(
+      38,
+      38,
+      isMobile ? 16 : 36,
+      isMobile ? 16 : 36
     );
-    const tetherMat = new THREE.LineBasicMaterial({
-      color: 0x4cd7f6,
-      transparent: true,
-      opacity: 0.16,
-      depthWrite: false,
-    });
-    const tetherLines = new THREE.LineSegments(tetherGeo, tetherMat);
-    coreGroup.add(tetherLines);
-
-    // 5. Perspective horizon shader grid (spatial depth floor)
-    const gridGeo = new THREE.PlaneGeometry(38, 38, isMobile ? 16 : 36, isMobile ? 16 : 36);
     const gridMat = new THREE.ShaderMaterial({
       vertexShader: GRID_VERTEX_SHADER,
       fragmentShader: GRID_FRAGMENT_SHADER,
@@ -195,8 +225,8 @@ export default function ExperienceCanvas() {
     gridMesh.position.set(0, -3.55, -2.5);
     scene.add(gridMesh);
 
-    // 6. GLSL soft glowing particle depth lattice
-    const particleCount = isMobile ? 90 : 220;
+    // 5. GLSL soft glowing particle depth lattice
+    const particleCount = isMobile ? 90 : 210;
     const pPositions = new Float32Array(particleCount * 3);
     const pColors = new Float32Array(particleCount * 3);
     const pScales = new Float32Array(particleCount);
@@ -243,14 +273,15 @@ export default function ExperienceCanvas() {
     const particles = new THREE.Points(particlesGeo, particlesMat);
     scene.add(particles);
 
-    // State for pointer, scroll, orbit drag, and click impulse
+    // State
     const targetMouse = { x: 0, y: 0 };
     const currentMouse = { x: 0, y: 0 };
     let scrollProgress = 0;
     let lastImpulseSeen = signalRef.current.impulse;
     let impulseStrength = 0;
+    let smoothedRingAngle = 0;
 
-    // Optional manual orbit rotation when user enables Interact 3D
+    // Optional manual orbit rotation when user enables 3D Orbit
     let isDragging = false;
     let dragStart = { x: 0, y: 0 };
     const orbitRot = { x: 0, y: 0 };
@@ -310,68 +341,47 @@ export default function ExperienceCanvas() {
     window.addEventListener("resize", onResize, { passive: true });
     onScroll();
 
-    // Helper to position satellites & tethers
-    const updateSatellites = (elapsed: number, focusIndex: number) => {
-      const posAttr = tetherGeo.attributes.position as THREE.BufferAttribute;
-      for (let i = 0; i < satellites.length; i++) {
-        const sat = satellites[i];
-        const a = sat.angle + elapsed * sat.speed + scrollProgress * 2.2;
-        const x = Math.cos(a) * sat.radius;
-        const z = Math.sin(a) * sat.radius;
-        const y = Math.sin(a * 1.3 + sat.tilt) * sat.radius * 0.25 + sat.verticalOffset * 0.3;
+    const cleanup = () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
 
-        sat.mesh.position.set(x, y, z);
-        sat.mesh.rotation.x = elapsed * 0.8 + i;
-        sat.mesh.rotation.y = elapsed * 0.6;
+      monolithGeo.dispose();
+      monolithMat.dispose();
+      cageGeo.dispose();
+      cageWireGeo.dispose();
+      cageMat.dispose();
+      chapterRingGeo.dispose();
+      chapterRingMat.dispose();
+      chapterNodeGeo.dispose();
+      haloGeo.dispose();
+      chapterNodes.forEach((n) => {
+        n.mat.dispose();
+        n.haloMat.dispose();
+      });
+      tetherGeo.dispose();
+      tetherMat.dispose();
+      ringGeo2.dispose();
+      ringMat2.dispose();
+      ringGeo3.dispose();
+      ringMat3.dispose();
+      gridGeo.dispose();
+      gridMat.dispose();
+      particlesGeo.dispose();
+      particlesMat.dispose();
+      renderer.dispose();
 
-        const isFocused = focusIndex >= 0 && i % 4 === focusIndex % 4;
-        const targetScale = isFocused ? 1.9 : 1.0;
-        sat.mesh.scale.lerp(
-          new THREE.Vector3(targetScale, targetScale, targetScale),
-          0.1
-        );
-        sat.mat.opacity = isFocused ? 1.0 : focusIndex >= 0 ? 0.32 : 0.78;
-
-        posAttr.setXYZ(i * 2, 0, 0, 0);
-        posAttr.setXYZ(i * 2 + 1, x, y, z);
+      if (renderer.domElement.parentNode === container) {
+        container.removeChild(renderer.domElement);
       }
-      posAttr.needsUpdate = true;
     };
 
-    // Reduced motion: render one refined static frame and bail out
+    // Reduced motion: render one refined static frame
     if (prefersReducedMotion) {
-      updateSatellites(1.2, -1);
       renderer.render(scene, camera);
-      return () => {
-        window.removeEventListener("pointermove", onPointerMove);
-        window.removeEventListener("pointerdown", onPointerDown);
-        window.removeEventListener("pointerup", onPointerUp);
-        window.removeEventListener("scroll", onScroll);
-        window.removeEventListener("resize", onResize);
-        monolithGeo.dispose();
-        monolithMat.dispose();
-        cageGeo.dispose();
-        cageWireGeo.dispose();
-        cageMat.dispose();
-        ringGeo1.dispose();
-        ringMat1.dispose();
-        ringGeo2.dispose();
-        ringMat2.dispose();
-        ringGeo3.dispose();
-        ringMat3.dispose();
-        satGeo.dispose();
-        satellites.forEach((s) => s.mat.dispose());
-        tetherGeo.dispose();
-        tetherMat.dispose();
-        gridGeo.dispose();
-        gridMat.dispose();
-        particlesGeo.dispose();
-        particlesMat.dispose();
-        renderer.dispose();
-        if (renderer.domElement.parentNode === container) {
-          container.removeChild(renderer.domElement);
-        }
-      };
+      return cleanup;
     }
 
     let animationFrameId = 0;
@@ -384,14 +394,12 @@ export default function ExperienceCanvas() {
       const mobileNow = window.innerWidth < 768;
       const ch = SCENE_CHAPTERS[signal.chapter] ?? SCENE_CHAPTERS.hero;
 
-      // Consume click/hover impulses
       if (signal.impulse !== lastImpulseSeen) {
         lastImpulseSeen = signal.impulse;
-        impulseStrength = Math.min(1.3, impulseStrength + 0.72);
+        impulseStrength = Math.min(1.3, impulseStrength + 0.78);
       }
       impulseStrength *= 0.94;
 
-      // Pointer & orbit inertia
       currentMouse.x += (targetMouse.x - currentMouse.x) * 0.05;
       currentMouse.y += (targetMouse.y - currentMouse.y) * 0.05;
       orbitRot.x += (targetOrbitRot.x - orbitRot.x) * 0.08;
@@ -402,35 +410,63 @@ export default function ExperienceCanvas() {
         targetOrbitRot.y *= 0.95;
       }
 
-      // Smooth color morphing driven by chapter or hovered project/pattern
+      // Smooth color morphing driven by active chapter / hovered card
       targetPrimary.set(signal.accentHex || ch.colorHex);
       targetSecondary.set(ch.secondaryHex);
-      monolithMat.uniforms.uColorPrimary.value.lerp(targetPrimary, 0.045);
-      monolithMat.uniforms.uColorSecondary.value.lerp(targetSecondary, 0.045);
-      cageMat.color.lerp(targetPrimary, 0.045);
-      ringMat1.color.lerp(targetPrimary, 0.045);
-      ringMat2.color.lerp(targetSecondary, 0.045);
-      tetherMat.color.lerp(targetSecondary, 0.045);
-      gridMat.uniforms.uColor.value.lerp(targetPrimary, 0.045);
+      monolithMat.uniforms.uColorPrimary.value.lerp(targetPrimary, 0.05);
+      monolithMat.uniforms.uColorSecondary.value.lerp(targetSecondary, 0.05);
+      cageMat.color.lerp(targetPrimary, 0.05);
+      chapterRingMat.color.lerp(targetPrimary, 0.05);
+      ringMat2.color.lerp(targetSecondary, 0.05);
+      tetherMat.color.lerp(targetSecondary, 0.05);
+      gridMat.uniforms.uColor.value.lerp(targetPrimary, 0.05);
 
-      // Update GLSL uniforms
       monolithMat.uniforms.uTime.value = elapsed;
       monolithMat.uniforms.uDistortion.value +=
-        (ch.distortion + impulseStrength * 0.14 - monolithMat.uniforms.uDistortion.value) * 0.05;
+        (ch.distortion +
+          impulseStrength * 0.16 -
+          monolithMat.uniforms.uDistortion.value) *
+        0.055;
       monolithMat.uniforms.uImpulse.value = impulseStrength;
       monolithMat.uniforms.uPointer.value.set(currentMouse.x, currentMouse.y);
 
       gridMat.uniforms.uTime.value = elapsed;
       gridMat.uniforms.uOpacity.value +=
         (ch.gridOpacity - gridMat.uniforms.uOpacity.value) * 0.05;
-
       particlesMat.uniforms.uTime.value = elapsed;
 
-      // Chapter-choreographed rig & camera motion
-      const goalCoreX = mobileNow ? 0 : ch.coreX;
+      // Sync primary orbital circle rotation so active chapter node faces front
+      const targetRingAngle =
+        -(signal.chapterIdx / CHAPTER_NODES.length) * Math.PI * 2 +
+        signal.orbitDragOffset;
+      let deltaAngle = targetRingAngle - smoothedRingAngle;
+      while (deltaAngle > Math.PI) deltaAngle -= Math.PI * 2;
+      while (deltaAngle < -Math.PI) deltaAngle += Math.PI * 2;
+      smoothedRingAngle += deltaAngle * 0.085;
+      chapterRingGroup.rotation.z = smoothedRingAngle;
+
+      // Animate the 8 chapter nodes along the ring
+      for (let i = 0; i < chapterNodes.length; i++) {
+        const cn = chapterNodes[i];
+        const isCurrent = i === signal.chapterIdx;
+        const isFocused = signal.focusIndex >= 0 && i === signal.focusIndex % 8;
+        const pulse = isCurrent ? 1.85 + Math.sin(elapsed * 3.6) * 0.18 : isFocused ? 1.45 : 0.92;
+        cn.mesh.scale.lerp(new THREE.Vector3(pulse, pulse, pulse), 0.12);
+        cn.mesh.rotation.x = elapsed * (isCurrent ? 1.6 : 0.5) + i;
+        cn.mesh.rotation.y = elapsed * (isCurrent ? 1.2 : 0.4);
+        cn.mat.opacity = isCurrent ? 1.0 : isFocused ? 0.9 : 0.45;
+        cn.halo.scale.lerp(
+          new THREE.Vector3(isCurrent ? 2.2 + Math.sin(elapsed * 2.8) * 0.3 : 1, isCurrent ? 2.2 + Math.sin(elapsed * 2.8) * 0.3 : 1, 1),
+          0.12
+        );
+        cn.haloMat.opacity = isCurrent ? 0.72 : 0.0;
+      }
+
+      // Position master rig
+      const goalCoreX = mobileNow ? 0 : signal.viewMode === "orbit" ? 2.15 : ch.coreX;
       const goalCoreY =
-        (mobileNow ? 0.9 : ch.coreY) + Math.sin(elapsed * 0.6) * 0.14;
-      const goalScale = mobileNow ? ch.coreScale * 0.72 : ch.coreScale;
+        (mobileNow ? 1.05 : ch.coreY) + Math.sin(elapsed * 0.6) * 0.13;
+      const goalScale = mobileNow ? ch.coreScale * 0.68 : ch.coreScale * 0.96;
 
       coreGroup.position.x += (goalCoreX - coreGroup.position.x) * 0.045;
       coreGroup.position.y += (goalCoreY - coreGroup.position.y) * 0.045;
@@ -439,25 +475,26 @@ export default function ExperienceCanvas() {
         0.045
       );
 
-      coreGroup.rotation.x = orbitRot.x + currentMouse.y * 0.14;
-      coreGroup.rotation.y =
-        elapsed * 0.09 + scrollProgress * 2.4 + orbitRot.y + currentMouse.x * 0.22;
+      monolithMesh.rotation.y =
+        elapsed * 0.12 +
+        (signal.chapterIdx / CHAPTER_NODES.length) * Math.PI * 2 +
+        scrollProgress * 1.4 +
+        orbitRot.y;
+      monolithMesh.rotation.x = orbitRot.x + currentMouse.y * 0.14;
+      coreGroup.rotation.x = orbitRot.x + currentMouse.y * 0.09;
+      coreGroup.rotation.y = orbitRot.y + currentMouse.x * 0.14;
 
-      cageMesh.rotation.y = -elapsed * 0.12 - scrollProgress * 1.1;
+      cageMesh.rotation.y = -elapsed * 0.11;
       cageMesh.rotation.z = elapsed * 0.05;
-
-      ring1.rotation.z = elapsed * 0.18;
-      ring2.rotation.y = -elapsed * 0.14;
-      ring3.rotation.z = -elapsed * 0.09;
-
-      updateSatellites(elapsed, signal.focusIndex);
+      ring2.rotation.y = -elapsed * 0.12;
+      ring3.rotation.z = -elapsed * 0.08;
 
       particles.rotation.y = elapsed * 0.014 + currentMouse.x * 0.05;
       particles.rotation.x = currentMouse.y * 0.035;
 
-      const camGoalX = (mobileNow ? 0 : ch.camX) + currentMouse.x * 0.45;
-      const camGoalY = (mobileNow ? 0.25 : ch.camY) + currentMouse.y * 0.3;
-      const camGoalZ = mobileNow ? ch.camZ + 2.4 : ch.camZ;
+      const camGoalX = (mobileNow ? 0 : ch.camX * 0.65) + currentMouse.x * 0.42;
+      const camGoalY = (mobileNow ? 0.25 : ch.camY * 0.65) + currentMouse.y * 0.28;
+      const camGoalZ = mobileNow ? ch.camZ + 2.4 : signal.viewMode === "orbit" ? 8.8 : ch.camZ;
       camera.position.x += (camGoalX - camera.position.x) * 0.04;
       camera.position.y += (camGoalY - camera.position.y) * 0.04;
       camera.position.z += (camGoalZ - camera.position.z) * 0.04;
@@ -470,36 +507,7 @@ export default function ExperienceCanvas() {
 
     return () => {
       window.cancelAnimationFrame(animationFrameId);
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerdown", onPointerDown);
-      window.removeEventListener("pointerup", onPointerUp);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onResize);
-
-      monolithGeo.dispose();
-      monolithMat.dispose();
-      cageGeo.dispose();
-      cageWireGeo.dispose();
-      cageMat.dispose();
-      ringGeo1.dispose();
-      ringMat1.dispose();
-      ringGeo2.dispose();
-      ringMat2.dispose();
-      ringGeo3.dispose();
-      ringMat3.dispose();
-      satGeo.dispose();
-      satellites.forEach((s) => s.mat.dispose());
-      tetherGeo.dispose();
-      tetherMat.dispose();
-      gridGeo.dispose();
-      gridMat.dispose();
-      particlesGeo.dispose();
-      particlesMat.dispose();
-      renderer.dispose();
-
-      if (renderer.domElement.parentNode === container) {
-        container.removeChild(renderer.domElement);
-      }
+      cleanup();
     };
   }, [signalRef]);
 
@@ -507,7 +515,9 @@ export default function ExperienceCanvas() {
     <div
       aria-hidden="true"
       className={`fixed inset-0 z-0 overflow-hidden ${
-        interactMode ? "pointer-events-auto cursor-grab active:cursor-grabbing" : "pointer-events-none"
+        interactMode
+          ? "pointer-events-auto cursor-grab active:cursor-grabbing"
+          : "pointer-events-none"
       }`}
       ref={containerRef}
     />

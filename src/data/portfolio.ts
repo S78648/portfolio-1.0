@@ -74,6 +74,26 @@ export const PROFILE = {
   ],
 };
 
+export interface ChapterNode {
+  id: SceneChapterId;
+  index: string;
+  label: string;
+  shortLabel: string;
+  accentHex: string;
+  angleDeg: number;
+}
+
+export const CHAPTER_NODES: ChapterNode[] = [
+  { id: "hero", index: "00", label: "Overview", shortLabel: "Hero", accentHex: "#4edea3", angleDeg: 0 },
+  { id: "approach", index: "01", label: "Approach", shortLabel: "Approach", accentHex: "#4cd7f6", angleDeg: 45 },
+  { id: "experience", index: "02", label: "Experience", shortLabel: "Exp", accentHex: "#4edea3", angleDeg: 90 },
+  { id: "projects", index: "03", label: "Projects", shortLabel: "Projects", accentHex: "#4cd7f6", angleDeg: 135 },
+  { id: "system-design", index: "04", label: "Architecture", shortLabel: "Arch", accentHex: "#ffb95f", angleDeg: 180 },
+  { id: "tech-stack", index: "05", label: "Skills", shortLabel: "Skills", accentHex: "#4edea3", angleDeg: 225 },
+  { id: "credentials", index: "06", label: "Credentials", shortLabel: "Creds", accentHex: "#ffb95f", angleDeg: 270 },
+  { id: "contact", index: "07", label: "Contact", shortLabel: "Contact", accentHex: "#4edea3", angleDeg: 315 },
+];
+
 export const NAV_ITEMS: Array<{ id: SceneChapterId; label: string }> = [
   { id: "hero", label: "Overview" },
   { id: "experience", label: "Experience" },

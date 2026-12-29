@@ -6,7 +6,13 @@ import { PROFILE } from "@/data/portfolio";
 
 export function HeroSection() {
   const { copyToClipboard } = usePortfolio();
-  const { triggerImpulse, interactMode, toggleInteractMode } = useScene();
+  const {
+    navigateToChapter,
+    viewMode,
+    triggerImpulse,
+    interactMode,
+    toggleInteractMode,
+  } = useScene();
 
   return (
     <section
@@ -87,7 +93,10 @@ export function HeroSection() {
               data-cursor="EXPLORE"
               data-magnetic="true"
               href="#projects"
-              onClick={() => triggerImpulse("#4cd7f6")}
+              onClick={(e) => {
+                e.preventDefault();
+                navigateToChapter("projects");
+              }}
             >
               <span>View Experience &amp; Projects</span>
               <span className="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1">
@@ -160,7 +169,7 @@ export function HeroSection() {
 
       {/* Bottom Verified Facts Hairline Bar + Scroll Cue */}
       <div
-        className="grid grid-cols-2 lg:grid-cols-5 gap-6 border-t hairline pt-5 items-end"
+        className="grid grid-cols-2 lg:grid-cols-5 gap-6 border-t hairline pt-5 items-end xl:pr-56"
         data-hero-reveal
       >
         {PROFILE.quickFacts.map((fact) => (
@@ -188,10 +197,16 @@ export function HeroSection() {
         <a
           className="hidden lg:flex items-center justify-end gap-2 font-code-md text-[11px] uppercase tracking-[0.16em] text-on-surface-variant hover:text-primary transition-colors"
           href="#approach"
+          onClick={(e) => {
+            e.preventDefault();
+            navigateToChapter("approach");
+          }}
         >
-          <span>Scroll to explore</span>
+          <span>
+            {viewMode === "orbit" ? "Spin ring to explore" : "Scroll to explore"}
+          </span>
           <span className="material-symbols-outlined text-base animate-bounce">
-            arrow_downward
+            {viewMode === "orbit" ? "arrow_forward" : "arrow_downward"}
           </span>
         </a>
       </div>

@@ -22,7 +22,7 @@ const CHAPTER_IDS: SceneChapterId[] = [
 
 export function MotionController() {
   const progressBarRef = useRef<HTMLDivElement>(null);
-  const { setActiveChapter } = useScene();
+  const { setActiveChapter, viewMode } = useScene();
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia(
@@ -66,7 +66,7 @@ export function MotionController() {
     );
     sectionNodes.forEach((n) => observer.observe(n));
 
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion || viewMode !== "scroll") {
       return () => {
         observer.disconnect();
         document.removeEventListener("pointermove", handlePointerMove);
@@ -207,12 +207,14 @@ export function MotionController() {
       lenis.destroy();
       ctx.revert();
     };
-  }, [setActiveChapter]);
+  }, [setActiveChapter, viewMode]);
 
   return (
     <div
       aria-hidden="true"
-      className="fixed top-0 left-0 right-0 h-[2px] z-[60] pointer-events-none bg-gradient-to-r from-primary via-secondary to-tertiary origin-left scale-x-0"
+      className={`fixed top-0 left-0 right-0 h-[2px] z-[60] pointer-events-none bg-gradient-to-r from-primary via-secondary to-tertiary origin-left scale-x-0 ${
+        viewMode === "orbit" ? "hidden" : ""
+      }`}
       ref={progressBarRef}
     />
   );

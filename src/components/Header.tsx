@@ -19,7 +19,14 @@ function formatIST() {
 }
 
 export function Header() {
-  const { activeChapter, interactMode, toggleInteractMode } = useScene();
+  const {
+    activeChapter,
+    navigateToChapter,
+    viewMode,
+    setViewMode,
+    interactMode,
+    toggleInteractMode,
+  } = useScene();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [istTime, setIstTime] = useState<string>("");
@@ -50,6 +57,10 @@ export function Header() {
           <a
             className="font-code-md text-code-md font-semibold text-on-surface tracking-wide flex items-center gap-1.5 group shrink-0"
             href="#hero"
+            onClick={(e) => {
+              e.preventDefault();
+              navigateToChapter("hero");
+            }}
           >
             <span className="text-primary">&gt;</span>
             <span className="group-hover:text-primary transition-colors">
@@ -91,6 +102,10 @@ export function Header() {
                     : "text-on-surface-variant hover:text-on-surface"
                 }`}
                 href={`#${item.id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateToChapter(item.id);
+                }}
               >
                 {item.label}
                 {isActive && (
@@ -106,7 +121,37 @@ export function Header() {
         </nav>
 
         {/* Actions */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
+          {/* Orbit Ring vs Vertical Scroll toggle */}
+          <div
+            aria-label="Navigation mode"
+            className="hidden sm:inline-flex items-center p-0.5 rounded-full border border-white/15 bg-white/[0.03] font-code-md text-[10px] uppercase tracking-wider"
+            role="group"
+          >
+            <button
+              className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
+                viewMode === "orbit"
+                  ? "bg-primary text-[#070a10] font-semibold"
+                  : "text-on-surface-variant hover:text-on-surface"
+              }`}
+              onClick={() => setViewMode("orbit")}
+              type="button"
+            >
+              Orbit
+            </button>
+            <button
+              className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
+                viewMode === "scroll"
+                  ? "bg-primary text-[#070a10] font-semibold"
+                  : "text-on-surface-variant hover:text-on-surface"
+              }`}
+              onClick={() => setViewMode("scroll")}
+              type="button"
+            >
+              Scroll
+            </button>
+          </div>
+
           <button
             className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border font-code-md text-[11px] uppercase tracking-wider transition-all cursor-pointer ${
               interactMode
@@ -121,7 +166,7 @@ export function Header() {
             <span className="material-symbols-outlined text-xs">
               3d_rotation
             </span>
-            <span>{interactMode ? "Orbit On" : "3D Orbit"}</span>
+            <span className="hidden xl:inline">{interactMode ? "Orbit On" : "3D Core"}</span>
           </button>
 
           <a
@@ -172,7 +217,11 @@ export function Header() {
                       : "text-on-surface-variant hover:text-on-surface"
                   }`}
                   href={`#${item.id}`}
-                  onClick={() => setMobileOpen(false)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setMobileOpen(false);
+                    navigateToChapter(item.id);
+                  }}
                 >
                   <span>{item.label}</span>
                   <span className="font-code-md text-[11px] opacity-60">
@@ -191,7 +240,16 @@ export function Header() {
               >
                 GitHub ↗
               </a>
-              <span className="text-primary">{PROFILE.status}</span>
+              <button
+                className="text-primary underline cursor-pointer"
+                onClick={() => {
+                  setViewMode(viewMode === "orbit" ? "scroll" : "orbit");
+                  setMobileOpen(false);
+                }}
+                type="button"
+              >
+                Mode: {viewMode === "orbit" ? "Orbit → Scroll" : "Scroll → Orbit"}
+              </button>
             </div>
           </motion.nav>
         )}
