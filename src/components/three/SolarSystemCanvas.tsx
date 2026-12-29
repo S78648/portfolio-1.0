@@ -269,7 +269,7 @@ export default function SolarSystemCanvas() {
     scene.add(dustTail);
 
     // 2c. Shooting Meteors Pool (zero GC per frame)
-    const meteorCount = isMobile ? 3 : 5;
+    const meteorCount = isMobile ? 4 : 7;
     interface Meteor {
       line: THREE.Line;
       geo: THREE.BufferGeometry;
@@ -284,24 +284,45 @@ export default function SolarSystemCanvas() {
       tailLen: number;
     }
     const meteors: Meteor[] = [];
-    const meteorHeadGeo = new THREE.SphereGeometry(0.06, 8, 8);
-    const meteorColorArr = new Float32Array([1, 1, 1, 0.65, 0.65, 0.7, 0.0, 0.0, 0.0]);
+    const meteorHeadGeo = new THREE.SphereGeometry(0.11, 8, 8);
+    const meteorColorArr = new Float32Array([1, 1, 1, 0.78, 0.82, 0.9, 0.0, 0.0, 0.0]);
+    const skyForward = new THREE.Vector3();
+    const skyRight = new THREE.Vector3();
+    const skyUp = new THREE.Vector3();
+
+    const getCameraFrame = () => {
+      camera.updateMatrixWorld(true);
+      camera.getWorldDirection(skyForward).normalize();
+      skyRight.crossVectors(skyForward, camera.up).normalize();
+      skyUp.crossVectors(skyRight, skyForward).normalize();
+    };
 
     const resetMeteor = (m: Meteor, initialDelay?: number) => {
-      const startX = (Math.random() > 0.5 ? 1 : -1) * (16 + Math.random() * 14);
-      const startY = 8 + Math.random() * 14;
-      const startZ = -18 + Math.random() * 24;
-      m.pos.set(startX, startY, startZ);
+      getCameraFrame();
+      // Place directly in the visible background behind the solar system (works from ANY orbit angle!)
+      const depth = camera.position.length() + 14 + Math.random() * 14;
+      const fromRight = Math.random() > 0.5;
+      const xOffset = (fromRight ? 1 : -1) * (16 + Math.random() * 12);
+      const yOffset = (Math.random() - 0.15) * 14;
 
-      const dirX = startX > 0 ? -(0.75 + Math.random() * 0.5) : 0.75 + Math.random() * 0.5;
-      const dirY = -(0.38 + Math.random() * 0.35);
-      const dirZ = (Math.random() - 0.5) * 0.4;
-      const speed = 16 + Math.random() * 14;
-      m.vel.set(dirX, dirY, dirZ).normalize().multiplyScalar(speed);
-      m.tailLen = 2.8 + Math.random() * 2.6;
+      m.pos
+        .copy(camera.position)
+        .addScaledVector(skyForward, depth)
+        .addScaledVector(skyRight, xOffset)
+        .addScaledVector(skyUp, yOffset);
+
+      const speed = 22 + Math.random() * 16;
+      m.vel
+        .copy(skyRight)
+        .multiplyScalar(fromRight ? -1 : 1)
+        .addScaledVector(skyUp, -(0.32 + Math.random() * 0.28))
+        .normalize()
+        .multiplyScalar(speed);
+
+      m.tailLen = 4.2 + Math.random() * 3.4;
       m.age = 0;
-      m.life = 1.4 + Math.random() * 1.1;
-      m.delay = initialDelay ?? 1.8 + Math.random() * 4.5;
+      m.life = 1.6 + Math.random() * 1.1;
+      m.delay = initialDelay ?? 0.8 + Math.random() * 2.8;
       m.mat.opacity = 0;
       m.headMat.opacity = 0;
     };
@@ -343,7 +364,7 @@ export default function SolarSystemCanvas() {
         delay: 0,
         tailLen: 3.5,
       };
-      resetMeteor(meteor, 0.8 + i * 1.6);
+      resetMeteor(meteor, 0.3 + i * 0.9);
       meteors.push(meteor);
     }
 
@@ -351,7 +372,7 @@ export default function SolarSystemCanvas() {
     const fireballGroup = new THREE.Group();
     scene.add(fireballGroup);
 
-    const fbCoreGeo = new THREE.IcosahedronGeometry(isMobile ? 0.24 : 0.34, 2);
+    const fbCoreGeo = new THREE.IcosahedronGeometry(isMobile ? 0.34 : 0.52, 2);
     const fbCoreMat = new THREE.ShaderMaterial({
       uniforms: { uTime: { value: 0 } },
       vertexShader: /* glsl */ `
@@ -382,7 +403,7 @@ export default function SolarSystemCanvas() {
     const fbCore = new THREE.Mesh(fbCoreGeo, fbCoreMat);
     fireballGroup.add(fbCore);
 
-    const fbHaloGeo = new THREE.PlaneGeometry(isMobile ? 2.4 : 3.4, isMobile ? 2.4 : 3.4);
+    const fbHaloGeo = new THREE.PlaneGeometry(isMobile ? 3.2 : 4.8, isMobile ? 3.2 : 4.8);
     const fbHaloMat = new THREE.ShaderMaterial({
       uniforms: { uTime: { value: 0 }, uOpacity: { value: 0 } },
       vertexShader: CORONA_VERTEX_SHADER,
@@ -409,8 +430,8 @@ export default function SolarSystemCanvas() {
     const fbHalo = new THREE.Mesh(fbHaloGeo, fbHaloMat);
     fireballGroup.add(fbHalo);
 
-    const fbTailLen = isMobile ? 8.5 : 13.0;
-    const fbTailGeo = makeTailGeo(fbTailLen, isMobile ? 0.62 : 0.9);
+    const fbTailLen = isMobile ? 10.5 : 16.5;
+    const fbTailGeo = makeTailGeo(fbTailLen, isMobile ? 0.85 : 1.25);
     const fbTailMat = new THREE.ShaderMaterial({
       uniforms: { uTime: { value: 0 }, uOpacity: { value: 0 } },
       vertexShader: /* glsl */ `
@@ -476,23 +497,28 @@ export default function SolarSystemCanvas() {
       delay: 1.0, // starts sweeping almost immediately on load
     };
     const resetFireball = (initialDelay?: number) => {
-      const fromRight = Math.random() > 0.35;
-      fireballState.pos.set(
-        fromRight ? 30 : -30,
-        11 + Math.random() * 6,
-        -24 - Math.random() * 10
-      );
-      const dx = fromRight ? -1 : 1;
-      const dy = -(0.28 + Math.random() * 0.16);
-      const dz = (Math.random() - 0.5) * 0.18;
-      fireballState.dir.set(dx, dy, dz).normalize();
-      fireballState.vel.copy(fireballState.dir).multiplyScalar(11.5);
-      fireballState.side
-        .crossVectors(fireballState.dir, new THREE.Vector3(0, 1, 0))
+      getCameraFrame();
+      const depth = camera.position.length() + 18;
+      const fromRight = Math.random() > 0.3;
+      const xStart = (fromRight ? 1 : -1) * (isMobile ? 18 : 26);
+      const yStart = (Math.random() * 0.6 + 0.15) * (isMobile ? 11 : 13);
+
+      fireballState.pos
+        .copy(camera.position)
+        .addScaledVector(skyForward, depth)
+        .addScaledVector(skyRight, xStart)
+        .addScaledVector(skyUp, yStart);
+
+      fireballState.dir
+        .copy(skyRight)
+        .multiplyScalar(fromRight ? -1 : 1)
+        .addScaledVector(skyUp, -(0.24 + Math.random() * 0.14))
         .normalize();
+      fireballState.vel.copy(fireballState.dir).multiplyScalar(isMobile ? 8.5 : 11.5);
+      fireballState.side.copy(skyUp);
       fireballState.age = 0;
-      fireballState.life = 5.4 + Math.random() * 1.4;
-      fireballState.delay = initialDelay ?? 5.5 + Math.random() * 4.5;
+      fireballState.life = 5.4;
+      fireballState.delay = initialDelay ?? 2.6 + Math.random() * 2.5;
       fbHaloMat.uniforms.uOpacity.value = 0;
       fbTailMat.uniforms.uOpacity.value = 0;
       emberMat.opacity = 0;
@@ -500,7 +526,7 @@ export default function SolarSystemCanvas() {
       fbTail.visible = false;
       emberPoints.visible = false;
     };
-    resetFireball(0.8);
+    resetFireball(0.25);
 
     const disposables: Array<{ dispose: () => void }> = [
       starGeo,
@@ -862,6 +888,16 @@ export default function SolarSystemCanvas() {
     window.addEventListener("pointerup", onPointerUp);
     renderer.domElement.addEventListener("wheel", onWheel, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
+
+    // Position camera once before spawning initial meteors & fireball so they spawn strictly inside view
+    camera.position.setFromSphericalCoords(
+      camSpherical.radius,
+      camSpherical.phi,
+      camSpherical.theta
+    );
+    camera.lookAt(0, 0, 0);
+    meteors.forEach((m, i) => resetMeteor(m, 0.2 + i * 0.7));
+    resetFireball(0.2);
 
     const tempVec = new THREE.Vector3();
     const updateLabels = () => {
