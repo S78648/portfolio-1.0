@@ -9,120 +9,115 @@ import {
   type MutableRefObject,
   type ReactNode,
 } from "react";
-import { CHAPTER_NODES, type SceneChapterId } from "@/data/portfolio";
-
-export type ViewMode = "orbit" | "scroll";
+import { SOLAR_BODIES, type CelestialId } from "@/data/portfolio";
 
 export interface SceneSignal {
-  chapter: SceneChapterId;
-  chapterIdx: number;
+  activeBody: CelestialId;
+  panelOpen: boolean;
+  hoveredBody: CelestialId | null;
+  focusIndex: number;
   accentHex: string | null;
-  focusIndex: number; // -1 = neutral, 0..N = highlighted node/pattern
-  impulse: number; // incremented on clicks / tab switches for shader wave
-  interactMode: boolean; // optional orbit mode toggle
-  viewMode: ViewMode;
-  orbitDragOffset: number; // extra radians while dragging the orbital dial
+  impulse: number;
+  pauseOrbits: boolean;
 }
 
 interface SceneContextValue {
   signalRef: MutableRefObject<SceneSignal>;
-  activeChapter: SceneChapterId;
+  activeChapter: CelestialId;
   activeChapterIdx: number;
-  direction: 1 | -1;
-  viewMode: ViewMode;
-  setViewMode: (mode: ViewMode) => void;
-  setActiveChapter: (chapter: SceneChapterId) => void;
-  navigateToChapter: (chapter: SceneChapterId) => void;
+  panelOpen: boolean;
+  hoveredBody: CelestialId | null;
+  setHoveredBody: (id: CelestialId | null) => void;
+  openPlanetPanel: (id: CelestialId) => void;
+  closePanelToOverview: () => void;
+  navigateToChapter: (id: CelestialId) => void;
+  setActiveChapter: (id: CelestialId) => void;
   stepChapter: (delta: 1 | -1) => void;
   setSceneFocus: (focusIndex: number, accentHex?: string | null) => void;
   triggerImpulse: (accentHex?: string | null) => void;
-  interactMode: boolean;
-  toggleInteractMode: () => void;
+  pauseOrbits: boolean;
+  togglePauseOrbits: () => void;
 }
 
 const SceneContext = createContext<SceneContextValue | null>(null);
 
 export function SceneProvider({ children }: { children: ReactNode }) {
-  const [activeChapter, setActiveChapterState] =
-    useState<SceneChapterId>("hero");
-  const [direction, setDirection] = useState<1 | -1>(1);
-  const [viewMode, setViewModeState] = useState<ViewMode>("orbit");
-  const [interactMode, setInteractMode] = useState(false);
+  const [activeChapter, setActiveChapterState] = useState<CelestialId>("hero");
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [hoveredBody, setHoveredBodyState] = useState<CelestialId | null>(null);
+  const [pauseOrbits, setPauseOrbits] = useState(false);
 
   const signalRef = useRef<SceneSignal>({
-    chapter: "hero",
-    chapterIdx: 0,
-    accentHex: null,
+    activeBody: "hero",
+    panelOpen: false,
+    hoveredBody: null,
     focusIndex: -1,
+    accentHex: null,
     impulse: 0,
-    interactMode: false,
-    viewMode: "orbit",
-    orbitDragOffset: 0,
+    pauseOrbits: false,
   });
 
-  const activeChapterIdx = CHAPTER_NODES.findIndex(
-    (node) => node.id === activeChapter
+  const activeChapterIdx = SOLAR_BODIES.findIndex(
+    (b) => b.id === activeChapter
   );
 
-  const setActiveChapter = useCallback((chapter: SceneChapterId) => {
-    const nextIdx = CHAPTER_NODES.findIndex((n) => n.id === chapter);
-    if (nextIdx === -1) return;
-    const prevIdx = signalRef.current.chapterIdx;
-    if (prevIdx !== nextIdx) {
-      // Choose shortest direction around the circle
-      const count = CHAPTER_NODES.length;
-      const forward = (nextIdx - prevIdx + count) % count;
-      const backward = (prevIdx - nextIdx + count) % count;
-      setDirection(forward <= backward ? 1 : -1);
+  const setHoveredBody = useCallback((id: CelestialId | null) => {
+    signalRef.current.hoveredBody = id;
+    setHoveredBodyState((prev) => (prev === id ? prev : id));
+  }, []);
+
+  const openPlanetPanel = useCallback((id: CelestialId) => {
+    const body = SOLAR_BODIES.find((b) => b.id === id);
+    signalRef.current.activeBody = id;
+    signalRef.current.panelOpen = true;
+    signalRef.current.accentHex = body?.accentHex ?? null;
+    signalRef.current.impulse += 1;
+    setActiveChapterState(id);
+    setPanelOpen(true);
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", `#${body?.planetName.toLowerCase() ?? id}`);
     }
-    signalRef.current.chapter = chapter;
-    signalRef.current.chapterIdx = nextIdx;
-    setActiveChapterState((prev) => (prev === chapter ? prev : chapter));
+  }, []);
+
+  const closePanelToOverview = useCallback(() => {
+    signalRef.current.activeBody = "hero";
+    signalRef.current.panelOpen = false;
+    signalRef.current.accentHex = null;
+    signalRef.current.impulse += 1;
+    setActiveChapterState("hero");
+    setPanelOpen(false);
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", "#sun");
+    }
   }, []);
 
   const navigateToChapter = useCallback(
-    (chapter: SceneChapterId) => {
-      const node = CHAPTER_NODES.find((n) => n.id === chapter);
-      setActiveChapter(chapter);
-      signalRef.current.impulse += 1;
-      signalRef.current.accentHex = node?.accentHex ?? null;
-
-      if (signalRef.current.viewMode === "orbit") {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        // Update hash cleanly without jump
-        if (typeof window !== "undefined") {
-          window.history.replaceState(null, "", `#${chapter}`);
-        }
-      } else {
-        const dest = document.getElementById(chapter);
-        if (dest) {
-          dest.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
+    (id: CelestialId) => {
+      if (id === "hero" && !signalRef.current.panelOpen) {
+        openPlanetPanel("hero");
+        return;
       }
+      openPlanetPanel(id);
     },
-    [setActiveChapter]
+    [openPlanetPanel]
   );
+
+  const setActiveChapter = useCallback((id: CelestialId) => {
+    signalRef.current.activeBody = id;
+    setActiveChapterState(id);
+  }, []);
 
   const stepChapter = useCallback(
     (delta: 1 | -1) => {
-      const count = CHAPTER_NODES.length;
-      const current = signalRef.current.chapterIdx;
-      const nextIdx = (current + delta + count) % count;
-      const nextNode = CHAPTER_NODES[nextIdx];
-      setDirection(delta);
-      navigateToChapter(nextNode.id);
+      const idx = SOLAR_BODIES.findIndex(
+        (b) => b.id === signalRef.current.activeBody
+      );
+      const count = SOLAR_BODIES.length;
+      const nextIdx = (((idx < 0 ? 0 : idx) + delta) % count + count) % count;
+      openPlanetPanel(SOLAR_BODIES[nextIdx].id);
     },
-    [navigateToChapter]
+    [openPlanetPanel]
   );
-
-  const setViewMode = useCallback((mode: ViewMode) => {
-    signalRef.current.viewMode = mode;
-    signalRef.current.impulse += 1;
-    setViewModeState(mode);
-    if (mode === "orbit") {
-      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-    }
-  }, []);
 
   const setSceneFocus = useCallback(
     (focusIndex: number, accentHex: string | null = null) => {
@@ -139,11 +134,10 @@ export function SceneProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const toggleInteractMode = useCallback(() => {
-    setInteractMode((prev) => {
+  const togglePauseOrbits = useCallback(() => {
+    setPauseOrbits((prev) => {
       const next = !prev;
-      signalRef.current.interactMode = next;
-      signalRef.current.impulse += 1;
+      signalRef.current.pauseOrbits = next;
       return next;
     });
   }, []);
@@ -154,16 +148,18 @@ export function SceneProvider({ children }: { children: ReactNode }) {
         signalRef,
         activeChapter,
         activeChapterIdx: activeChapterIdx >= 0 ? activeChapterIdx : 0,
-        direction,
-        viewMode,
-        setViewMode,
-        setActiveChapter,
+        panelOpen,
+        hoveredBody,
+        setHoveredBody,
+        openPlanetPanel,
+        closePanelToOverview,
         navigateToChapter,
+        setActiveChapter,
         stepChapter,
         setSceneFocus,
         triggerImpulse,
-        interactMode,
-        toggleInteractMode,
+        pauseOrbits,
+        togglePauseOrbits,
       }}
     >
       {children}

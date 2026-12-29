@@ -133,7 +133,7 @@ export function ContactSection() {
 
   return (
     <section
-      className="relative px-5 md:px-10 max-w-[1520px] mx-auto pt-24 md:pt-36 pb-20"
+      className="relative py-8 md:py-10"
       id="contact"
     >
       {/* Oversized Display Invitation */}

@@ -8,7 +8,7 @@ export function Footer() {
 
   return (
     <footer className="relative z-10 w-full border-t hairline mt-12">
-      <div className="flex flex-col md:flex-row justify-between items-center w-full px-5 md:px-10 py-8 max-w-[1520px] mx-auto gap-4">
+      <div className="flex flex-col md:flex-row justify-between items-center w-full py-6 gap-4">
         <div className="font-code-md text-[11px] uppercase tracking-wider text-on-surface-variant text-center md:text-left">
           © 2026 {PROFILE.name} · Backend Engineer &amp; Full-Stack AI Engineer
         </div>
@@ -52,7 +52,7 @@ export function Footer() {
               navigateToChapter("projects");
             }}
           >
-            Projects
+            Earth · Projects
           </a>
           <span className="inline-flex items-center gap-1.5 text-primary font-semibold">
             <span className="w-1.5 h-1.5 rounded-full bg-primary pulse-dot" />

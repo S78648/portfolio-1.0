@@ -1,6 +1,6 @@
 export type ProjectCategory = "all" | "backend" | "fullstack-erp";
 export type ActiveModal = "everise" | "chat" | null;
-export type SceneChapterId =
+export type CelestialId =
   | "hero"
   | "approach"
   | "experience"
@@ -9,6 +9,156 @@ export type SceneChapterId =
   | "tech-stack"
   | "credentials"
   | "contact";
+
+export type SceneChapterId = CelestialId;
+
+export interface PlanetConfig {
+  id: CelestialId;
+  planetName: string;
+  label: string;
+  shortLabel: string;
+  index: string;
+  tagline: string;
+  orbitRadius: number;
+  size: number;
+  orbitSpeed: number;
+  initialAngle: number;
+  tilt: number;
+  accentHex: string;
+  secondaryHex: string;
+  kind: "sun" | "rocky" | "venus" | "earth" | "mars" | "jupiter" | "saturn" | "neptune";
+}
+
+export const SOLAR_BODIES: PlanetConfig[] = [
+  {
+    id: "hero",
+    planetName: "Sun",
+    label: "Overview",
+    shortLabel: "Hero",
+    index: "00",
+    tagline: "Name · Role · Resume · Intro",
+    orbitRadius: 0,
+    size: 1.55,
+    orbitSpeed: 0,
+    initialAngle: 0,
+    tilt: 0.08,
+    accentHex: "#ffb95f",
+    secondaryHex: "#4edea3",
+    kind: "sun",
+  },
+  {
+    id: "approach",
+    planetName: "Mercury",
+    label: "Approach",
+    shortLabel: "Approach",
+    index: "01",
+    tagline: "Clean Architecture & Data",
+    orbitRadius: 3.1,
+    size: 0.28,
+    orbitSpeed: 0.28,
+    initialAngle: 0.7,
+    tilt: 0.05,
+    accentHex: "#b8c2cc",
+    secondaryHex: "#4cd7f6",
+    kind: "rocky",
+  },
+  {
+    id: "experience",
+    planetName: "Venus",
+    label: "Experience",
+    shortLabel: "Exp",
+    index: "02",
+    tagline: "Stratisca · Sarvakamin · Saral ERP",
+    orbitRadius: 4.35,
+    size: 0.42,
+    orbitSpeed: 0.21,
+    initialAngle: 2.35,
+    tilt: 0.08,
+    accentHex: "#f4b96b",
+    secondaryHex: "#e29100",
+    kind: "venus",
+  },
+  {
+    id: "projects",
+    planetName: "Earth",
+    label: "Projects",
+    shortLabel: "Projects",
+    index: "03",
+    tagline: "6 Engineering Case Studies",
+    orbitRadius: 5.85,
+    size: 0.56,
+    orbitSpeed: 0.16,
+    initialAngle: 0.15,
+    tilt: 0.41,
+    accentHex: "#4cd7f6",
+    secondaryHex: "#4edea3",
+    kind: "earth",
+  },
+  {
+    id: "system-design",
+    planetName: "Mars",
+    label: "Architecture",
+    shortLabel: "Arch",
+    index: "04",
+    tagline: "4 System Design Patterns",
+    orbitRadius: 7.45,
+    size: 0.36,
+    orbitSpeed: 0.13,
+    initialAngle: 4.1,
+    tilt: 0.43,
+    accentHex: "#f97352",
+    secondaryHex: "#ffb95f",
+    kind: "mars",
+  },
+  {
+    id: "tech-stack",
+    planetName: "Jupiter",
+    label: "Skills",
+    shortLabel: "Skills",
+    index: "05",
+    tagline: "Languages · Cloud · Data",
+    orbitRadius: 9.35,
+    size: 0.86,
+    orbitSpeed: 0.09,
+    initialAngle: 5.35,
+    tilt: 0.06,
+    accentHex: "#e6b88a",
+    secondaryHex: "#4edea3",
+    kind: "jupiter",
+  },
+  {
+    id: "credentials",
+    planetName: "Saturn",
+    label: "Credentials",
+    shortLabel: "Creds",
+    index: "06",
+    tagline: "B.Tech · GATE · HackerRank",
+    orbitRadius: 11.45,
+    size: 0.68,
+    orbitSpeed: 0.065,
+    initialAngle: 1.55,
+    tilt: 0.46,
+    accentHex: "#ffd78a",
+    secondaryHex: "#4cd7f6",
+    kind: "saturn",
+  },
+  {
+    id: "contact",
+    planetName: "Neptune",
+    label: "Contact",
+    shortLabel: "Contact",
+    index: "07",
+    tagline: "Email · Socials · Dispatch",
+    orbitRadius: 13.35,
+    size: 0.48,
+    orbitSpeed: 0.05,
+    initialAngle: 3.3,
+    tilt: 0.49,
+    accentHex: "#4ea8ff",
+    secondaryHex: "#4edea3",
+    kind: "neptune",
+  },
+];
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://portfolio-10-omega.vercel.app";

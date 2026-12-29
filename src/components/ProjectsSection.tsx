@@ -48,7 +48,7 @@ export function ProjectsSection() {
   return (
     <>
       <section
-        className="relative px-5 md:px-10 max-w-[1520px] mx-auto py-24 md:py-36"
+        className="relative py-8 md:py-10"
         id="projects"
       >
         {/* Chapter Header + Animated layoutId Filter Tabs */}

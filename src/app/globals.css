@@ -6,13 +6,21 @@
   color-scheme: dark;
 }
 
-html {
-  background-color: #070a10;
+html,
+body {
+  background-color: #02040a;
+  overflow: hidden;
+  height: 100%;
 }
 
-body {
-  background-color: #070a10;
-  overflow-x: hidden;
+/* Deep-space cosmic nebula backdrop (astronomical observatory feel) */
+.space-backdrop {
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 48%, rgba(255, 168, 72, 0.085) 0%, rgba(2, 4, 10, 0) 58%),
+    radial-gradient(ellipse 52% 45% at 18% 22%, rgba(56, 118, 224, 0.14) 0%, rgba(2, 4, 10, 0) 64%),
+    radial-gradient(ellipse 48% 42% at 84% 78%, rgba(36, 168, 152, 0.11) 0%, rgba(2, 4, 10, 0) 66%),
+    radial-gradient(ellipse 40% 35% at 78% 18%, rgba(112, 74, 210, 0.10) 0%, rgba(2, 4, 10, 0) 60%),
+    #02040a;
 }
 
 .material-symbols-outlined {

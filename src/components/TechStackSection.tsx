@@ -22,9 +22,9 @@ export function TechStackSection() {
   const { setSceneFocus } = useScene();
 
   return (
-    <section className="relative py-24 md:py-36 overflow-hidden" id="tech-stack">
+    <section className="relative py-8 md:py-10 overflow-hidden" id="tech-stack">
       {/* Chapter Header */}
-      <div className="px-5 md:px-10 max-w-[1520px] mx-auto">
+      <div>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 border-b hairline pb-8 mb-10 items-end">
           <span
             aria-hidden="true"
@@ -72,7 +72,7 @@ export function TechStackSection() {
       </div>
 
       {/* Clean Typographic Ledger (Hairline Grid, Zero Heavy Card Boxes) */}
-      <div className="px-5 md:px-10 max-w-[1520px] mx-auto">
+      <div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-14">
           {TECH_STACK_GROUPS.map((group, idx) => {
             const accentHex =
