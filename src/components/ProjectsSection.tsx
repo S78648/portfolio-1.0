@@ -16,8 +16,8 @@ const FILTER_TABS: Array<{
   label: string;
   domId: string;
 }> = [
-  { id: "all", label: "All (6)", domId: "btn-filter-all" },
-  { id: "backend", label: "Java & Backend (4)", domId: "btn-filter-backend" },
+  { id: "all", label: "All (5)", domId: "btn-filter-all" },
+  { id: "backend", label: "Java & Backend (3)", domId: "btn-filter-backend" },
   {
     id: "fullstack-erp",
     label: "Full-Stack AI & ERP (2)",
@@ -165,7 +165,7 @@ export function ProjectsSection() {
         {/* Additional Projects Accordion */}
         <div className="space-y-2">
           <div className="font-code-md text-[10px] uppercase tracking-[0.16em] text-neutral-500">
-            Additional Systems, Builds &amp; Roadmap
+            Additional Systems &amp; Builds
           </div>
           <div className="divide-y divide-white/12 border-t border-b border-white/12">
             {visibleOthers.map((project) => {

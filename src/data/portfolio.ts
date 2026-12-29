@@ -92,7 +92,7 @@ export const SOLAR_BODIES: PlanetConfig[] = [
     label: "Projects",
     shortLabel: "Projects",
     index: "03",
-    tagline: "6 Engineering Case Studies",
+    tagline: "5 Engineering Case Studies",
     orbitRadius: 5.95,
     eccentricity: 0.03,
     inclinationDeg: 0.0,
@@ -609,27 +609,6 @@ export const OTHER_PROJECTS: ProjectListItem[] = [
       "MS SQL Server",
       "Stored Procedures",
     ],
-  },
-  {
-    id: "springforge-ai",
-    index: "06",
-    title: "SpringForge AI",
-    badge: "PLANNED · CONCEPT",
-    category: "backend",
-    accent: "muted",
-    description:
-      "Planned CLI and API developer tool to scaffold clean Spring Boot project structures — entities, DTOs, repositories, Flyway migrations, and Docker configs — from declarative domain schemas.",
-    points: [
-      {
-        label: "Goal",
-        text: "Cut repetitive boilerplate when starting Spring Boot services while enforcing layered conventions.",
-      },
-      {
-        label: "Status",
-        text: "On the personal roadmap (not yet started or deployed).",
-      },
-    ],
-    stack: ["Spring Boot", "Code Scaffolding", "Flyway & Docker"],
   },
 ];
 
