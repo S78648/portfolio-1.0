@@ -19,14 +19,11 @@ export default async function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#0f131c",
-          backgroundImage:
-            "linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px)",
-          backgroundSize: "40px 40px",
+          backgroundColor: "#000000",
           padding: "64px",
-          color: "#dfe2ee",
+          color: "#ffffff",
           fontFamily: "sans-serif",
-          border: "2px solid rgba(78, 222, 163, 0.25)",
+          border: "1px solid rgba(255, 255, 255, 0.2)",
         }}
       >
         <div
@@ -42,24 +39,23 @@ export default async function OpenGraphImage() {
               alignItems: "center",
               gap: "12px",
               fontSize: "24px",
-              color: "#4edea3",
+              color: "#ffffff",
               fontFamily: "monospace",
             }}
           >
-            <span style={{ color: "#bbcabf" }}>&gt;</span>
-            <span>sumit.sirohi:~/portfolio</span>
+            <span style={{ color: "#737373" }}>&gt;</span>
+            <span>sumit.sirohi</span>
           </div>
           <div
             style={{
               display: "flex",
               alignItems: "center",
-              gap: "10px",
               padding: "8px 18px",
               borderRadius: "9999px",
-              backgroundColor: "rgba(78, 222, 163, 0.12)",
-              border: "1px solid rgba(78, 222, 163, 0.35)",
-              color: "#4edea3",
-              fontSize: "18px",
+              backgroundColor: "#ffffff",
+              color: "#000000",
+              fontSize: "16px",
+              fontWeight: 700,
               fontFamily: "monospace",
             }}
           >
@@ -70,20 +66,20 @@ export default async function OpenGraphImage() {
         <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
           <div
             style={{
-              fontSize: "72px",
+              fontSize: "76px",
               fontWeight: 700,
-              lineHeight: 1.05,
-              color: "#dfe2ee",
-              letterSpacing: "-0.03em",
+              lineHeight: 1.0,
+              color: "#ffffff",
+              letterSpacing: "-0.04em",
             }}
           >
             Sumit Sirohi
           </div>
           <div
             style={{
-              fontSize: "34px",
-              fontWeight: 600,
-              color: "#4edea3",
+              fontSize: "32px",
+              fontWeight: 500,
+              color: "#d4d4d4",
               lineHeight: 1.25,
             }}
           >
@@ -91,8 +87,8 @@ export default async function OpenGraphImage() {
           </div>
           <div
             style={{
-              fontSize: "24px",
-              color: "#bbcabf",
+              fontSize: "22px",
+              color: "#a3a3a3",
               lineHeight: 1.4,
               maxWidth: "900px",
             }}
@@ -106,30 +102,30 @@ export default async function OpenGraphImage() {
         <div
           style={{
             display: "flex",
-            gap: "14px",
+            gap: "12px",
             flexWrap: "wrap",
-            fontSize: "20px",
+            fontSize: "18px",
             fontFamily: "monospace",
           }}
         >
           {[
-            { label: "Java & Spring Boot", color: "#4edea3" },
-            { label: "PostgreSQL & SQL Server", color: "#ffb95f" },
-            { label: "Redis & WebSocket", color: "#4cd7f6" },
-            { label: "Next.js & Prisma", color: "#dfe2ee" },
-            { label: "Docker & AWS S3", color: "#bbcabf" },
-          ].map((item) => (
+            "Java & Spring Boot",
+            "PostgreSQL & SQL Server",
+            "Redis & WebSocket",
+            "Next.js & Prisma",
+            "Docker & AWS S3",
+          ].map((label) => (
             <div
-              key={item.label}
+              key={label}
               style={{
                 padding: "8px 16px",
-                borderRadius: "6px",
-                backgroundColor: "#1c2028",
-                border: "1px solid rgba(134, 148, 138, 0.35)",
-                color: item.color,
+                borderRadius: "9999px",
+                backgroundColor: "#0a0a0a",
+                border: "1px solid rgba(255, 255, 255, 0.2)",
+                color: "#d4d4d4",
               }}
             >
-              {item.label}
+              {label}
             </div>
           ))}
         </div>

@@ -8,19 +8,20 @@
 
 html,
 body {
-  background-color: #02040a;
+  background-color: #000000;
+  color: #ffffff;
   overflow: hidden;
   height: 100%;
 }
 
-/* Deep-space cosmic nebula backdrop (astronomical observatory feel) */
+/* Pure black deep-space void with ultra-subtle neutral grey radial depth */
 .space-backdrop {
-  background:
-    radial-gradient(ellipse 68% 58% at 50% 48%, rgba(255, 168, 72, 0.085) 0%, rgba(2, 4, 10, 0) 58%),
-    radial-gradient(ellipse 52% 45% at 18% 22%, rgba(56, 118, 224, 0.14) 0%, rgba(2, 4, 10, 0) 64%),
-    radial-gradient(ellipse 48% 42% at 84% 78%, rgba(36, 168, 152, 0.11) 0%, rgba(2, 4, 10, 0) 66%),
-    radial-gradient(ellipse 40% 35% at 78% 18%, rgba(112, 74, 210, 0.10) 0%, rgba(2, 4, 10, 0) 60%),
-    #02040a;
+  background: radial-gradient(
+      ellipse 70% 60% at 50% 50%,
+      rgba(255, 255, 255, 0.03) 0%,
+      rgba(0, 0, 0, 0) 65%
+    ),
+    #000000;
 }
 
 .material-symbols-outlined {
@@ -30,41 +31,15 @@ body {
   line-height: 1;
 }
 
-/* Subtle architectural noise film grain (huyml.co / digitalpanda editorial tactility) */
-.film-grain {
-  position: fixed;
-  inset: 0;
-  z-index: 45;
-  pointer-events: none;
-  opacity: 0.032;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 180px 180px;
-}
-
-/* Subtle vignette around WebGL viewport so foreground typography pops */
-.scene-vignette {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse 82% 76% at 50% 48%,
-    rgba(7, 10, 16, 0.08) 0%,
-    rgba(7, 10, 16, 0.56) 72%,
-    rgba(7, 10, 16, 0.88) 100%
-  );
-}
-
-/* Editorial hairline divider */
+/* Editorial monochrome hairline divider */
 .hairline {
-  border-color: rgba(223, 226, 238, 0.11);
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
 /* Subtle outline display text */
 .text-stroke-subtle {
   color: transparent;
-  -webkit-text-stroke: 1px rgba(223, 226, 238, 0.34);
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.42);
 }
 
 /* Ping rings */
@@ -129,37 +104,15 @@ body {
   animation-play-state: paused;
 }
 
-/* Spotlight hover surface (used sparingly on interactive panels) */
-.interactive-surface {
-  position: relative;
-  transition:
-    border-color 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.interactive-surface::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  background: radial-gradient(
-    480px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(78, 222, 163, 0.08),
-    transparent 62%
-  );
-}
-.interactive-surface:hover::before {
-  opacity: 1;
-}
-
+/* Subtle monochrome spotlight hover surface */
+.interactive-surface,
 .interactive-surface-cyan {
   position: relative;
   transition:
-    border-color 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
+.interactive-surface::before,
 .interactive-surface-cyan::before {
   content: "";
   position: absolute;
@@ -167,13 +120,14 @@ body {
   border-radius: inherit;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.25s ease;
   background: radial-gradient(
-    480px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(76, 215, 246, 0.09),
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.045),
     transparent 62%
   );
 }
+.interactive-surface:hover::before,
 .interactive-surface-cyan:hover::before {
   opacity: 1;
 }
@@ -186,19 +140,20 @@ body {
   scrollbar-width: none;
 }
 
-/* Custom scrollbar */
+/* Monochrome scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 5px;
+  height: 5px;
 }
 ::-webkit-scrollbar-track {
-  background: #070a10;
+  background: #050505;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(78, 222, 163, 0.28);
+  background: rgba(255, 255, 255, 0.22);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(78, 222, 163, 0.55);
+  background: rgba(255, 255, 255, 0.42);
 }
 
 /* Toast notification */
@@ -206,21 +161,6 @@ body {
   transition:
     opacity 0.25s ease,
     transform 0.25s ease;
-}
-
-/* Subtle scanline on terminal modal / contact dispatch */
-.scanline-overlay {
-  position: relative;
-}
-.scanline-overlay::after {
-  content: " ";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.22) 50%);
-  background-size: 100% 4px;
-  opacity: 0.28;
-  border-radius: inherit;
 }
 
 @media (prefers-reduced-motion: reduce) {

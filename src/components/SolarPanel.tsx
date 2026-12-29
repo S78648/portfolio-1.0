@@ -58,14 +58,12 @@ export function SolarPanel() {
     ];
   const nextBody = SOLAR_BODIES[(activeChapterIdx + 1) % SOLAR_BODIES.length];
 
-  // Reset inner panel scroll position when switching planets
   useEffect(() => {
     if (scrollBodyRef.current) {
       scrollBodyRef.current.scrollTop = 0;
     }
   }, [activeChapter]);
 
-  // Deep link support (#earth, #projects, #sun, #saturn, etc.)
   useEffect(() => {
     const hash = window.location.hash.replace("#", "").toLowerCase();
     if (!hash || hash === "sun") return;
@@ -77,7 +75,6 @@ export function SolarPanel() {
     }
   }, [openPlanetPanel]);
 
-  // Keyboard navigation: Escape closes to solar overview, arrows step planets
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
@@ -103,87 +100,80 @@ export function SolarPanel() {
           key="solar-drawer"
           animate={{ opacity: 1, x: 0 }}
           aria-label={`${currentBody.planetName} — ${currentBody.label}`}
-          className="fixed inset-x-0 bottom-0 top-16 md:top-20 md:left-auto md:w-[min(740px,62vw)] lg:w-[min(860px,58vw)] z-30 flex flex-col bg-[#040711]/86 backdrop-blur-2xl border-t md:border-t-0 md:border-l border-white/15 shadow-[-24px_0_80px_rgba(0,0,0,0.75)]"
-          exit={{ opacity: 0, x: 48 }}
-          initial={{ opacity: 0, x: 56 }}
-          transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
+          className="fixed inset-x-0 bottom-0 top-16 md:top-0 md:left-auto md:w-[min(720px,56vw)] lg:w-[min(780px,52vw)] z-50 flex flex-col bg-[#050505] border-t md:border-t-0 md:border-l border-white/15 shadow-[-24px_0_80px_rgba(0,0,0,0.92)]"
+          exit={{ opacity: 0, x: 40 }}
+          initial={{ opacity: 0, x: 48 }}
+          transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
         >
-          {/* Sticky Planet Drawer Top Bar */}
-          <div className="flex items-center justify-between gap-3 px-5 md:px-8 py-4 border-b hairline shrink-0">
+          {/* Clean Monochrome Top Bar — Single Solar Map / Close Control */}
+          <div className="flex items-center justify-between gap-4 px-6 md:px-9 py-5 border-b border-white/12 shrink-0 bg-black">
             <div className="flex items-center gap-3 min-w-0">
-              <span
-                className="w-3 h-3 rounded-full shrink-0"
-                style={{
-                  backgroundColor: currentBody.accentHex,
-                  boxShadow: `0 0 14px ${currentBody.accentHex}`,
-                }}
-              />
+              <span className="w-2.5 h-2.5 rounded-full bg-white shrink-0" />
               <div className="min-w-0">
-                <div className="flex items-center gap-2 font-code-md text-[10px] uppercase tracking-[0.16em]">
-                  <span style={{ color: currentBody.accentHex }}>
-                    {currentBody.planetName} · {currentBody.index}
-                  </span>
-                  <span className="text-white/25">/</span>
-                  <span className="text-on-surface-variant truncate">
-                    {currentBody.tagline}
-                  </span>
+                <div className="font-code-md text-[10px] uppercase tracking-[0.18em] text-neutral-400 truncate">
+                  {currentBody.index} · {currentBody.planetName} —{" "}
+                  {currentBody.tagline}
                 </div>
-                <div className="font-display text-base md:text-lg font-bold text-on-surface leading-tight truncate">
+                <div className="font-display text-lg font-semibold text-white leading-tight truncate mt-0.5">
                   {currentBody.label}
                 </div>
               </div>
             </div>
 
             <button
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/15 bg-white/[0.04] hover:border-primary/50 hover:text-primary font-code-md text-[11px] uppercase tracking-wider text-on-surface-variant transition-colors cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-white/20 bg-neutral-950 hover:bg-white hover:text-black font-code-md text-[10px] uppercase tracking-[0.14em] text-white transition-colors cursor-pointer shrink-0"
               onClick={closePanelToOverview}
               type="button"
             >
               <span className="material-symbols-outlined text-sm">
-                close_fullscreen
+                arrow_back
               </span>
-              <span className="hidden sm:inline">Solar Map</span>
+              <span>Solar Map</span>
             </button>
           </div>
 
-          {/* Scrollable Planet Content Area (internal scroll only) */}
+          {/* Crisp Solid-Black Internal Content Scroller */}
           <div
-            className="flex-1 overflow-y-auto overscroll-contain px-5 md:px-8 pb-24"
+            className="flex-1 overflow-y-auto overscroll-contain px-6 md:px-9 py-8 bg-[#050505]"
             ref={scrollBodyRef}
           >
             <motion.div
               key={activeChapter}
               animate={{ opacity: 1, y: 0 }}
-              initial={{ opacity: 0, y: 16 }}
-              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              initial={{ opacity: 0, y: 12 }}
+              transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
             >
               {renderPlanetContent(activeChapter)}
             </motion.div>
           </div>
 
-          {/* Sticky Prev / Next Planet Footer */}
-          <div className="flex items-center justify-between gap-3 px-5 md:px-8 py-3 border-t hairline bg-[#02050c]/90 shrink-0 font-code-md text-[11px] uppercase tracking-wider mb-14 md:mb-0">
+          {/* Minimal Prev / Next Footer */}
+          <div className="flex items-center justify-between gap-3 px-6 md:px-9 py-3.5 border-t border-white/12 bg-black shrink-0 font-code-md text-[10px] uppercase tracking-[0.14em] mb-14 md:mb-0">
             <button
-              className="inline-flex items-center gap-1.5 text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-neutral-400 hover:text-white transition-colors cursor-pointer"
               onClick={() => stepChapter(-1)}
               type="button"
             >
               <span className="material-symbols-outlined text-sm">west</span>
-              <span className="hidden sm:inline">{prevBody.planetName}</span>
-              <span className="text-white/40">· {prevBody.shortLabel}</span>
+              <span>{prevBody.planetName}</span>
+              <span className="hidden sm:inline text-neutral-600">
+                · {prevBody.shortLabel}
+              </span>
             </button>
 
-            <span className="text-[10px] text-on-surface-variant/65">
+            <span className="text-neutral-500 tabular-nums">
               {currentBody.index} / 0{SOLAR_BODIES.length - 1}
             </span>
 
             <button
-              className="inline-flex items-center gap-1.5 text-on-surface hover:text-primary transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-white hover:text-neutral-300 transition-colors cursor-pointer"
               onClick={() => stepChapter(1)}
               type="button"
             >
-              <span className="hidden sm:inline">{nextBody.planetName}</span>
-              <span className="text-white/50">· {nextBody.shortLabel}</span>
+              <span>{nextBody.planetName}</span>
+              <span className="hidden sm:inline text-neutral-500">
+                · {nextBody.shortLabel}
+              </span>
               <span className="material-symbols-outlined text-sm">east</span>
             </button>
           </div>

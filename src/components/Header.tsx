@@ -18,12 +18,7 @@ function formatIST() {
 }
 
 export function Header() {
-  const {
-    panelOpen,
-    closePanelToOverview,
-    pauseOrbits,
-    togglePauseOrbits,
-  } = useScene();
+  const { closePanelToOverview, pauseOrbits, togglePauseOrbits } = useScene();
   const [istTime, setIstTime] = useState("");
 
   useEffect(() => {
@@ -35,50 +30,37 @@ export function Header() {
   return (
     <header className="fixed top-0 inset-x-0 z-40 pointer-events-none">
       <div className="flex justify-between items-center w-full px-5 md:px-10 h-16 md:h-20">
-        {/* Left: Wordmark + Live IST Clock */}
-        <div className="flex items-center gap-4 pointer-events-auto">
+        {/* Left: Wordmark + Live Status */}
+        <div className="flex items-center gap-3 pointer-events-auto">
           <button
-            className="font-code-md text-xs md:text-sm font-semibold text-on-surface tracking-wide flex items-center gap-1.5 group cursor-pointer px-3 py-1.5 rounded-full bg-[#02050c]/60 backdrop-blur-md border border-white/10 hover:border-primary/40 transition-colors"
+            className="font-code-md text-xs md:text-sm font-semibold text-white tracking-wide flex items-center gap-1.5 cursor-pointer px-3.5 py-1.5 rounded-full bg-black/80 backdrop-blur-md border border-white/15 hover:border-white/50 transition-colors"
             onClick={closePanelToOverview}
             type="button"
           >
-            <span className="text-primary">&gt;</span>
-            <span className="group-hover:text-primary transition-colors">
-              {PROFILE.wordmark}
-            </span>
-            <span className="w-1.5 h-3 bg-primary inline-block cursor-blink ml-0.5" />
+            <span className="text-neutral-400">&gt;</span>
+            <span>{PROFILE.wordmark}</span>
+            <span className="w-1.5 h-3 bg-white inline-block cursor-blink ml-0.5" />
           </button>
 
-          <div className="hidden lg:flex items-center gap-2 font-code-md text-[10px] uppercase tracking-[0.14em] text-on-surface-variant px-3 py-1.5 rounded-full bg-[#02050c]/55 backdrop-blur-md border border-white/10">
+          <div className="hidden lg:flex items-center gap-2 font-code-md text-[10px] uppercase tracking-[0.14em] text-neutral-400 px-3.5 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-white/10">
             <span className="relative flex h-1.5 w-1.5">
-              <span className="ping-slow absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
-              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-primary" />
+              <span className="ping-slow absolute inline-flex h-full w-full rounded-full bg-white opacity-70" />
+              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-white" />
             </span>
-            <span className="text-primary">{PROFILE.status}</span>
+            <span className="text-white">{PROFILE.status}</span>
             {istTime && (
               <>
-                <span className="opacity-30">/</span>
+                <span className="text-neutral-600">/</span>
                 <span className="tabular-nums">IN · {istTime} IST</span>
               </>
             )}
           </div>
         </div>
 
-        {/* Right: Space Controls + Resume */}
+        {/* Right: Orbit Control + Resume (single Solar Map lives inside the open drawer) */}
         <div className="flex items-center gap-2 pointer-events-auto">
-          {panelOpen && (
-            <button
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/15 bg-[#02050c]/70 backdrop-blur-md font-code-md text-[10px] uppercase tracking-wider text-on-surface hover:border-primary/50 hover:text-primary transition-colors cursor-pointer"
-              onClick={closePanelToOverview}
-              type="button"
-            >
-              <span className="material-symbols-outlined text-xs">public</span>
-              <span>Solar Map</span>
-            </button>
-          )}
-
           <button
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/15 bg-[#02050c]/70 backdrop-blur-md font-code-md text-[10px] uppercase tracking-wider text-on-surface-variant hover:border-primary/50 hover:text-on-surface transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-white/15 bg-black/80 backdrop-blur-md font-code-md text-[10px] uppercase tracking-wider text-neutral-300 hover:border-white/50 hover:text-white transition-colors cursor-pointer"
             onClick={togglePauseOrbits}
             title={pauseOrbits ? "Resume planet orbits" : "Pause planet orbits"}
             type="button"
@@ -92,7 +74,7 @@ export function Header() {
           </button>
 
           <a
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary text-[#02050c] font-code-md text-[11px] font-semibold uppercase tracking-wider hover:bg-primary-fixed transition-colors active:scale-95"
+            className="flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white text-black font-code-md text-[11px] font-semibold uppercase tracking-wider hover:bg-neutral-200 transition-colors active:scale-95"
             href={PROFILE.resumePath}
             download={PROFILE.resumeFilename}
             aria-label="Download Sumit Sirohi resume"

@@ -5,8 +5,12 @@ import * as THREE from "three";
 import { SOLAR_BODIES, type CelestialId } from "@/data/portfolio";
 import { useScene } from "@/components/SceneContext";
 import {
+  ATMOSPHERE_FRAGMENT_SHADER,
+  ATMOSPHERE_VERTEX_SHADER,
   CORONA_FRAGMENT_SHADER,
   CORONA_VERTEX_SHADER,
+  EARTH_CLOUDS_FRAGMENT_SHADER,
+  EARTH_CLOUDS_VERTEX_SHADER,
   PLANET_FRAGMENT_SHADER,
   PLANET_VERTEX_SHADER,
   SATURN_RING_FRAGMENT_SHADER,
@@ -26,6 +30,17 @@ const KIND_INDEX: Record<string, number> = {
   jupiter: 5,
   saturn: 6,
   neptune: 7,
+};
+
+// Realistic natural atmosphere rim tints for each planet
+const ATMO_TINT: Record<string, number> = {
+  rocky: 0xa8a8a8,
+  venus: 0xe6c896,
+  earth: 0x5ca8ff,
+  mars: 0xd97b54,
+  jupiter: 0xd4b08c,
+  saturn: 0xe3cf9f,
+  neptune: 0x4d92ff,
 };
 
 export default function SolarSystemCanvas() {
@@ -59,58 +74,49 @@ export default function SolarSystemCanvas() {
     renderer.setPixelRatio(dpr);
     renderer.setSize(width, height);
     renderer.setClearColor(0x000000, 0);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(46, width / height, 0.1, 220);
+    const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 260);
 
-    // Camera spherical orbit state (Overview)
     const camSpherical = {
-      radius: isMobile ? 28 : 22.5,
-      theta: 0.35,
-      phi: 1.06,
+      radius: isMobile ? 28.5 : 22.8,
+      theta: 0.42,
+      phi: 1.08,
     };
     const targetSpherical = { ...camSpherical };
     const lookTarget = new THREE.Vector3(0, 0, 0);
     const desiredLook = new THREE.Vector3(0, 0, 0);
     const desiredCamPos = new THREE.Vector3();
+    const orbitScale = isMobile ? 0.78 : 1.0;
 
-    // Scale orbit radii slightly down on narrow mobile screens
-    const orbitScale = isMobile ? 0.8 : 1.0;
-
-    // 1. Deep-Space Twinkling Starfield
-    const starCount = isMobile ? 700 : 1800;
+    // 1. Monochrome Deep-Space Starfield (pure white/silver/grey pinpoint stars)
+    const starCount = isMobile ? 900 : 2400;
     const starPos = new Float32Array(starCount * 3);
-    const starCol = new Float32Array(starCount * 3);
     const starSize = new Float32Array(starCount);
     const starPhase = new Float32Array(starCount);
-    const starPalette = [
-      new THREE.Color(0xffffff),
-      new THREE.Color(0xcce4ff),
-      new THREE.Color(0xfff0d4),
-      new THREE.Color(0xa6f4dc),
-    ];
+    const starBright = new Float32Array(starCount);
 
     for (let i = 0; i < starCount; i++) {
-      const r = 42 + Math.random() * 95;
+      const r = 46 + Math.random() * 110;
       const t = Math.random() * Math.PI * 2;
       const p = Math.acos(2 * Math.random() - 1);
       starPos[i * 3] = r * Math.sin(p) * Math.cos(t);
       starPos[i * 3 + 1] = r * Math.cos(p);
       starPos[i * 3 + 2] = r * Math.sin(p) * Math.sin(t);
-      const c = starPalette[i % starPalette.length];
-      starCol[i * 3] = c.r;
-      starCol[i * 3 + 1] = c.g;
-      starCol[i * 3 + 2] = c.b;
-      starSize[i] = 0.7 + Math.random() * 1.9;
+      const isHeroStar = Math.random() > 0.94;
+      starSize[i] = isHeroStar ? 2.1 + Math.random() * 1.1 : 0.65 + Math.random() * 1.3;
       starPhase[i] = Math.random() * Math.PI * 2;
+      starBright[i] = isHeroStar ? 1.0 : 0.55 + Math.random() * 0.42;
     }
 
     const starGeo = new THREE.BufferGeometry();
     starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
-    starGeo.setAttribute("aColor", new THREE.BufferAttribute(starCol, 3));
     starGeo.setAttribute("aSize", new THREE.BufferAttribute(starSize, 1));
     starGeo.setAttribute("aPhase", new THREE.BufferAttribute(starPhase, 1));
+    starGeo.setAttribute("aBright", new THREE.BufferAttribute(starBright, 1));
 
     const starMat = new THREE.ShaderMaterial({
       vertexShader: STAR_VERTEX_SHADER,
@@ -125,21 +131,21 @@ export default function SolarSystemCanvas() {
     });
     scene.add(new THREE.Points(starGeo, starMat));
 
-    // 2. Subtle Asteroid Belt between Mars & Jupiter
-    const asteroidCount = isMobile ? 160 : 420;
+    // 2. Subtle Monochrome Asteroid Belt (between Mars & Jupiter)
+    const asteroidCount = isMobile ? 200 : 520;
     const astPos = new Float32Array(asteroidCount * 3);
     for (let i = 0; i < asteroidCount; i++) {
       const a = Math.random() * Math.PI * 2;
-      const r = (8.05 + Math.random() * 0.78) * orbitScale;
+      const r = (8.05 + Math.random() * 0.85) * orbitScale;
       astPos[i * 3] = Math.cos(a) * r;
-      astPos[i * 3 + 1] = (Math.random() - 0.5) * 0.34;
+      astPos[i * 3 + 1] = (Math.random() - 0.5) * 0.3;
       astPos[i * 3 + 2] = Math.sin(a) * r;
     }
     const astGeo = new THREE.BufferGeometry();
     astGeo.setAttribute("position", new THREE.BufferAttribute(astPos, 3));
     const astMat = new THREE.PointsMaterial({
-      color: 0x9aa4b2,
-      size: 0.055,
+      color: 0x8a8a8a,
+      size: 0.045,
       transparent: true,
       opacity: 0.42,
       depthWrite: false,
@@ -147,7 +153,6 @@ export default function SolarSystemCanvas() {
     const asteroidBelt = new THREE.Points(astGeo, astMat);
     scene.add(asteroidBelt);
 
-    // 3. Build Sun + 7 Orbiting Planets + Orbits + Saturn Rings + Earth Moon
     const disposables: Array<{ dispose: () => void }> = [
       starGeo,
       starMat,
@@ -162,20 +167,27 @@ export default function SolarSystemCanvas() {
         group: THREE.Group;
         mesh: THREE.Mesh;
         hitMesh: THREE.Mesh;
-        orbitLine?: THREE.LineLoop;
         orbitMat?: THREE.LineBasicMaterial;
         planetMat?: THREE.ShaderMaterial;
+        clouds?: THREE.Mesh;
+        cloudsMat?: THREE.ShaderMaterial;
+        ringMat?: THREE.ShaderMaterial;
+        moon?: THREE.Mesh;
+        moonMat?: THREE.ShaderMaterial;
         angle: number;
         radius: number;
         speed: number;
         size: number;
-        accentHex: string;
-        moon?: THREE.Mesh;
       }
     > = {} as never;
 
+    // 3. Realistic Sun + Dual Corona Halo Layers
     const sunConfig = SOLAR_BODIES[0];
-    const sunGeo = new THREE.SphereGeometry(sunConfig.size, isMobile ? 32 : 56, isMobile ? 32 : 56);
+    const sunGeo = new THREE.SphereGeometry(
+      sunConfig.size,
+      isMobile ? 40 : 64,
+      isMobile ? 40 : 64
+    );
     const sunMat = new THREE.ShaderMaterial({
       vertexShader: SUN_VERTEX_SHADER,
       fragmentShader: SUN_FRAGMENT_SHADER,
@@ -187,7 +199,10 @@ export default function SolarSystemCanvas() {
     const sunMesh = new THREE.Mesh(sunGeo, sunMat);
     sunMesh.userData.bodyId = "hero";
 
-    const coronaGeo = new THREE.PlaneGeometry(sunConfig.size * 5.8, sunConfig.size * 5.8);
+    const coronaGeo = new THREE.PlaneGeometry(
+      sunConfig.size * 5.2,
+      sunConfig.size * 5.2
+    );
     const coronaMat = new THREE.ShaderMaterial({
       vertexShader: CORONA_VERTEX_SHADER,
       fragmentShader: CORONA_FRAGMENT_SHADER,
@@ -196,7 +211,7 @@ export default function SolarSystemCanvas() {
       blending: THREE.AdditiveBlending,
       uniforms: {
         uTime: { value: 0 },
-        uIntensity: { value: 0.92 },
+        uIntensity: { value: 0.78 },
       },
     });
     const coronaMesh = new THREE.Mesh(coronaGeo, coronaMat);
@@ -205,12 +220,11 @@ export default function SolarSystemCanvas() {
     sunGroup.add(sunMesh);
     sunGroup.add(coronaMesh);
     scene.add(sunGroup);
-    interactiveMeshes.push(sunMesh);
 
     const hitGeo = new THREE.SphereGeometry(1, 12, 12);
     const hitMat = new THREE.MeshBasicMaterial({ visible: false });
     const sunHit = new THREE.Mesh(hitGeo, hitMat);
-    sunHit.scale.setScalar(sunConfig.size * 1.35);
+    sunHit.scale.setScalar(sunConfig.size * 1.32);
     sunHit.userData.bodyId = "hero";
     sunGroup.add(sunHit);
     interactiveMeshes.push(sunHit);
@@ -225,21 +239,20 @@ export default function SolarSystemCanvas() {
       radius: 0,
       speed: 0,
       size: sunConfig.size,
-      accentHex: sunConfig.accentHex,
     };
 
     const unitSphereGeo = new THREE.SphereGeometry(
       1,
-      isMobile ? 22 : 36,
-      isMobile ? 22 : 36
+      isMobile ? 28 : 48,
+      isMobile ? 28 : 48
     );
     disposables.push(unitSphereGeo);
 
+    // 4. Build All 7 Photorealistic Planets with Monochrome Grey/White Orbits
     SOLAR_BODIES.slice(1).forEach((cfg) => {
       const r = cfg.orbitRadius * orbitScale;
 
-      // Crisp orbital path ring
-      const segs = 128;
+      const segs = 160;
       const orbitPts: THREE.Vector3[] = [];
       for (let i = 0; i < segs; i++) {
         const a = (i / segs) * Math.PI * 2;
@@ -247,15 +260,13 @@ export default function SolarSystemCanvas() {
       }
       const orbitGeo = new THREE.BufferGeometry().setFromPoints(orbitPts);
       const orbitMat = new THREE.LineBasicMaterial({
-        color: new THREE.Color(cfg.accentHex),
+        color: 0xffffff,
         transparent: true,
-        opacity: 0.22,
+        opacity: 0.13,
       });
-      const orbitLine = new THREE.LineLoop(orbitGeo, orbitMat);
-      scene.add(orbitLine);
+      scene.add(new THREE.LineLoop(orbitGeo, orbitMat));
       disposables.push(orbitGeo, orbitMat);
 
-      // Planet group + procedural shader sphere
       const group = new THREE.Group();
       group.position.set(
         Math.cos(cfg.initialAngle) * r,
@@ -264,6 +275,7 @@ export default function SolarSystemCanvas() {
       );
       scene.add(group);
 
+      const atmoHex = ATMO_TINT[cfg.kind] ?? 0xffffff;
       const planetMat = new THREE.ShaderMaterial({
         vertexShader: PLANET_VERTEX_SHADER,
         fragmentShader: PLANET_FRAGMENT_SHADER,
@@ -271,44 +283,107 @@ export default function SolarSystemCanvas() {
           uTime: { value: 0 },
           uKind: { value: KIND_INDEX[cfg.kind] ?? 1 },
           uHover: { value: 0 },
-          uAtmoColor: { value: new THREE.Color(cfg.accentHex) },
+          uAtmoColor: { value: new THREE.Color(atmoHex) },
         },
       });
       const mesh = new THREE.Mesh(unitSphereGeo, planetMat);
-      mesh.scale.setScalar(cfg.size);
+      // Realistic oblateness on gas giants
+      const squashY = cfg.kind === "saturn" ? 0.9 : cfg.kind === "jupiter" ? 0.93 : 1.0;
+      mesh.scale.set(cfg.size, cfg.size * squashY, cfg.size);
       mesh.rotation.z = cfg.tilt;
       mesh.userData.bodyId = cfg.id;
       group.add(mesh);
       disposables.push(planetMat);
 
-      // Generous invisible hit sphere for easy clicking
+      // Atmospheric halo shell on planets with thick atmospheres
+      if (
+        cfg.kind === "earth" ||
+        cfg.kind === "venus" ||
+        cfg.kind === "mars" ||
+        cfg.kind === "neptune"
+      ) {
+        const atmoMat = new THREE.ShaderMaterial({
+          vertexShader: ATMOSPHERE_VERTEX_SHADER,
+          fragmentShader: ATMOSPHERE_FRAGMENT_SHADER,
+          side: THREE.BackSide,
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          uniforms: {
+            uColor: { value: new THREE.Color(atmoHex) },
+            uIntensity: {
+              value: cfg.kind === "earth" ? 0.85 : cfg.kind === "neptune" ? 0.65 : 0.42,
+            },
+          },
+        });
+        const atmoMesh = new THREE.Mesh(unitSphereGeo, atmoMat);
+        atmoMesh.scale.setScalar(cfg.size * 1.14);
+        group.add(atmoMesh);
+        disposables.push(atmoMat);
+      }
+
       const hitMesh = new THREE.Mesh(hitGeo, hitMat);
-      hitMesh.scale.setScalar(Math.max(cfg.size * 1.9, 0.72));
+      hitMesh.scale.setScalar(Math.max(cfg.size * 1.85, 0.72));
       hitMesh.userData.bodyId = cfg.id;
       group.add(hitMesh);
       interactiveMeshes.push(hitMesh);
 
+      let clouds: THREE.Mesh | undefined;
+      let cloudsMat: THREE.ShaderMaterial | undefined;
       let moon: THREE.Mesh | undefined;
+      let moonMat: THREE.ShaderMaterial | undefined;
+      let ringMat: THREE.ShaderMaterial | undefined;
+
       if (cfg.kind === "earth") {
-        const moonMat = new THREE.MeshBasicMaterial({ color: 0xcbd5e1 });
+        // Rotating translucent cloud layer
+        cloudsMat = new THREE.ShaderMaterial({
+          vertexShader: EARTH_CLOUDS_VERTEX_SHADER,
+          fragmentShader: EARTH_CLOUDS_FRAGMENT_SHADER,
+          transparent: true,
+          depthWrite: false,
+          uniforms: {
+            uTime: { value: 0 },
+          },
+        });
+        clouds = new THREE.Mesh(unitSphereGeo, cloudsMat);
+        clouds.scale.setScalar(cfg.size * 1.028);
+        clouds.rotation.z = cfg.tilt;
+        group.add(clouds);
+        disposables.push(cloudsMat);
+
+        // Cratered grey shaded Moon
+        moonMat = new THREE.ShaderMaterial({
+          vertexShader: PLANET_VERTEX_SHADER,
+          fragmentShader: PLANET_FRAGMENT_SHADER,
+          uniforms: {
+            uTime: { value: 0 },
+            uKind: { value: 8 },
+            uHover: { value: 0 },
+            uAtmoColor: { value: new THREE.Color(0x888888) },
+          },
+        });
         moon = new THREE.Mesh(unitSphereGeo, moonMat);
-        moon.scale.setScalar(0.13);
+        moon.scale.setScalar(0.145);
         group.add(moon);
         disposables.push(moonMat);
       }
 
       if (cfg.kind === "saturn") {
-        const ringGeo = new THREE.PlaneGeometry(cfg.size * 4.4, cfg.size * 4.4);
-        const ringMat = new THREE.ShaderMaterial({
+        const ringGeo = new THREE.PlaneGeometry(cfg.size * 4.5, cfg.size * 4.5);
+        ringMat = new THREE.ShaderMaterial({
           vertexShader: SATURN_RING_VERTEX_SHADER,
           fragmentShader: SATURN_RING_FRAGMENT_SHADER,
           transparent: true,
           side: THREE.DoubleSide,
           depthWrite: false,
+          uniforms: {
+            uPlanetPos: { value: group.position.clone() },
+            uPlanetRadius: { value: cfg.size },
+          },
         });
         const ringMesh = new THREE.Mesh(ringGeo, ringMat);
         ringMesh.rotation.x = Math.PI * 0.43;
-        ringMesh.rotation.y = 0.25;
+        ringMesh.rotation.y = 0.22;
         group.add(ringMesh);
         disposables.push(ringGeo, ringMat);
       }
@@ -317,19 +392,21 @@ export default function SolarSystemCanvas() {
         group,
         mesh,
         hitMesh,
-        orbitLine,
         orbitMat,
         planetMat,
+        clouds,
+        cloudsMat,
+        ringMat,
+        moon,
+        moonMat,
         angle: cfg.initialAngle,
         radius: r,
         speed: cfg.orbitSpeed,
         size: cfg.size,
-        accentHex: cfg.accentHex,
-        moon,
       };
     });
 
-    // 4. Pointer Raycasting, Drag-to-Orbit Camera, and Wheel Zoom
+    // 5. Pointer Raycasting, Drag-to-Orbit Camera, and Wheel Zoom
     const raycaster = new THREE.Raycaster();
     const pointerNDC = new THREE.Vector2(-10, -10);
     let isDragging = false;
@@ -383,12 +460,9 @@ export default function SolarSystemCanvas() {
     const onPointerUp = () => {
       if (!isDragging) return;
       isDragging = false;
-      const wasClick = movedDistance < 6;
-      if (wasClick) {
+      if (movedDistance < 6) {
         const hit = pickBody();
-        if (hit) {
-          openPlanetPanel(hit);
-        }
+        if (hit) openPlanetPanel(hit);
       }
       renderer.domElement.style.cursor = currentHovered ? "pointer" : "grab";
     };
@@ -420,7 +494,6 @@ export default function SolarSystemCanvas() {
     renderer.domElement.addEventListener("wheel", onWheel, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
 
-    // Helper: project planet world positions to 2D floating clickable labels
     const tempVec = new THREE.Vector3();
     const updateLabels = () => {
       const w = window.innerWidth;
@@ -434,13 +507,12 @@ export default function SolarSystemCanvas() {
         if (!rt) return;
 
         tempVec.copy(rt.group.position);
-        tempVec.y += cfg.size + (cfg.kind === "sun" ? 0.55 : 0.42);
+        tempVec.y += cfg.size + (cfg.kind === "sun" ? 0.52 : 0.4);
         tempVec.project(camera);
 
         const inFront = tempVec.z < 1 && tempVec.z > -1;
         const x = (tempVec.x * 0.5 + 0.5) * w;
         const y = (-tempVec.y * 0.5 + 0.5) * h;
-
         const isSelected = signalRef.current.activeBody === cfg.id && panelOpen;
         const isHovered = signalRef.current.hoveredBody === cfg.id;
         const offscreen = x < -40 || x > w + 40 || y < -40 || y > h + 40;
@@ -452,7 +524,7 @@ export default function SolarSystemCanvas() {
         }
 
         el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -100%)`;
-        el.style.opacity = isHovered || isSelected ? "1" : cfg.kind === "sun" ? "0.95" : "0.78";
+        el.style.opacity = isHovered || isSelected ? "1" : cfg.kind === "sun" ? "0.95" : "0.72";
         el.style.pointerEvents = "auto";
       });
     };
@@ -472,21 +544,19 @@ export default function SolarSystemCanvas() {
       }
       impulseStrength *= 0.92;
 
-      // Update Sun & corona facing camera
       sunMat.uniforms.uTime.value = elapsed;
       sunMat.uniforms.uImpulse.value = impulseStrength;
       coronaMat.uniforms.uTime.value = elapsed;
       coronaMat.uniforms.uIntensity.value =
-        0.92 + Math.sin(elapsed * 1.4) * 0.06 + impulseStrength * 0.25;
+        0.78 + Math.sin(elapsed * 1.1) * 0.05 + impulseStrength * 0.2;
       coronaMesh.quaternion.copy(camera.quaternion);
-      sunMesh.rotation.y += prefersReducedMotion ? 0 : dt * 0.08;
+      sunMesh.rotation.y += prefersReducedMotion ? 0 : dt * 0.06;
 
       starMat.uniforms.uTime.value = elapsed;
       if (!prefersReducedMotion && !signal.pauseOrbits) {
-        asteroidBelt.rotation.y += dt * 0.015;
+        asteroidBelt.rotation.y += dt * 0.012;
       }
 
-      // Orbit all 7 planets
       SOLAR_BODIES.slice(1).forEach((cfg) => {
         const rt = bodyRuntime[cfg.id];
         if (!rt) return;
@@ -497,7 +567,7 @@ export default function SolarSystemCanvas() {
           prefersReducedMotion || signal.pauseOrbits
             ? 0
             : isActive
-              ? 0.08
+              ? 0.06
               : isHovered
                 ? 0.2
                 : 1.0;
@@ -508,15 +578,25 @@ export default function SolarSystemCanvas() {
           0,
           Math.sin(rt.angle) * rt.radius
         );
-        rt.mesh.rotation.y += prefersReducedMotion ? 0 : dt * 0.26;
+        rt.mesh.rotation.y += prefersReducedMotion ? 0 : dt * 0.24;
 
-        if (rt.moon) {
-          const ma = elapsed * 0.95;
+        if (rt.clouds && rt.cloudsMat) {
+          rt.clouds.rotation.y += prefersReducedMotion ? 0 : dt * 0.31;
+          rt.cloudsMat.uniforms.uTime.value = elapsed;
+        }
+
+        if (rt.moon && rt.moonMat) {
+          const ma = elapsed * 0.85;
           rt.moon.position.set(
-            Math.cos(ma) * (rt.size + 0.42),
+            Math.cos(ma) * (rt.size + 0.44),
             Math.sin(ma * 0.7) * 0.14,
-            Math.sin(ma) * (rt.size + 0.42)
+            Math.sin(ma) * (rt.size + 0.44)
           );
+          rt.moonMat.uniforms.uTime.value = elapsed;
+        }
+
+        if (rt.ringMat) {
+          rt.ringMat.uniforms.uPlanetPos.value.copy(rt.group.position);
         }
 
         if (rt.planetMat) {
@@ -527,34 +607,31 @@ export default function SolarSystemCanvas() {
         }
 
         if (rt.orbitMat) {
-          const goalOp = isActive ? 0.85 : isHovered ? 0.65 : 0.2;
+          const goalOp = isActive ? 0.62 : isHovered ? 0.48 : 0.13;
           rt.orbitMat.opacity += (goalOp - rt.orbitMat.opacity) * 0.1;
         }
       });
 
-      // Smooth camera fly-to-planet or overview orbit
       if (signal.panelOpen) {
         const activeRt = bodyRuntime[signal.activeBody] ?? bodyRuntime.hero;
         const wp = activeRt.group.position;
         const mobileNow = window.innerWidth < 768;
-        const dist = Math.max(activeRt.size * (mobileNow ? 5.6 : 4.4), 2.9);
+        const dist = Math.max(activeRt.size * (mobileNow ? 5.6 : 4.2), 2.8);
 
-        // Position camera slightly offset so the open glass drawer on the right doesn't hide the planet!
-        const offsetAngle = Math.atan2(wp.z, wp.x) + 0.55;
+        const offsetAngle = Math.atan2(wp.z, wp.x) + 0.58;
         desiredLook.set(
-          wp.x + (mobileNow ? 0 : dist * 0.42),
+          wp.x + (mobileNow ? 0 : dist * 0.44),
           wp.y,
           wp.z
         );
         desiredCamPos.set(
           wp.x + Math.cos(offsetAngle) * dist,
-          wp.y + dist * 0.36,
+          wp.y + dist * 0.34,
           wp.z + Math.sin(offsetAngle) * dist
         );
       } else {
-        // Gentle auto-drift when not dragging in overview
         if (!isDragging && !prefersReducedMotion && !signal.pauseOrbits) {
-          targetSpherical.theta += dt * 0.025;
+          targetSpherical.theta += dt * 0.022;
         }
         camSpherical.radius +=
           (targetSpherical.radius - camSpherical.radius) * 0.06;
@@ -603,13 +680,13 @@ export default function SolarSystemCanvas() {
         ref={containerRef}
       />
 
-      {/* Projected 3D clickable labels floating directly above the Sun and every Planet */}
+      {/* Crisp Monochrome Projected Labels */}
       <div className="fixed inset-0 z-10 pointer-events-none overflow-hidden">
         {SOLAR_BODIES.map((body) => (
           <button
             key={body.id}
             aria-label={`Open ${body.planetName} — ${body.label}`}
-            className="absolute top-0 left-0 flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-full bg-[#02050c]/65 backdrop-blur-md border border-white/15 hover:border-white/50 transition-opacity duration-200 cursor-pointer whitespace-nowrap group"
+            className="absolute top-0 left-0 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/20 hover:border-white hover:bg-black/95 transition-opacity duration-200 cursor-pointer whitespace-nowrap font-code-md text-[10px] uppercase tracking-[0.14em]"
             onClick={() => openPlanetPanel(body.id)}
             onMouseEnter={() => setHoveredBody(body.id)}
             onMouseLeave={() => setHoveredBody(null)}
@@ -619,17 +696,9 @@ export default function SolarSystemCanvas() {
             style={{ opacity: 0, willChange: "transform, opacity" }}
             type="button"
           >
-            <span className="flex items-center gap-1.5 font-code-md text-[10px] uppercase tracking-[0.14em] text-on-surface">
-              <span
-                className="w-1.5 h-1.5 rounded-full"
-                style={{
-                  backgroundColor: body.accentHex,
-                  boxShadow: `0 0 8px ${body.accentHex}`,
-                }}
-              />
-              <strong className="font-semibold">{body.planetName}</strong>
-              <span className="text-on-surface-variant">· {body.label}</span>
-            </span>
+            <span className="w-1.5 h-1.5 rounded-full bg-white" />
+            <strong className="text-white font-semibold">{body.planetName}</strong>
+            <span className="text-neutral-400">· {body.label}</span>
           </button>
         ))}
       </div>

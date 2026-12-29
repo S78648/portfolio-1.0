@@ -128,7 +128,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
       </head>
-      <body className="bg-[#02040a] text-on-surface font-body-md antialiased selection:bg-primary selection:text-on-primary min-h-screen relative">
+      <body className="bg-black text-white font-body-md antialiased selection:bg-white selection:text-black min-h-screen relative">
         <PortfolioProvider>
           <SceneProvider>{children}</SceneProvider>
         </PortfolioProvider>
